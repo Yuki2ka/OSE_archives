@@ -1,4 +1,0 @@
-# Keep Cargo configuration dependency-neutral. The Python build wrappers set
-# CARGO_TARGET_DIR for every variant and set LLAMA_PREBUILT_DIR/VENDOR only for
-# llama.cpp/local-server feature builds. This prevents API/eframe builds from
-# inheriting llama-specific environment by accident.
