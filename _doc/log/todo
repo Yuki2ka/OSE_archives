@@ -1,6 +1,13 @@
 move last to proj
 
+
+
+improve/fix
+js
 typing in any panel chatml, messages or blocks cause blink of Editable blocks. should avoid rebuild if possible
+py
+similar bug chatml -> rebuild messages. investigate why is it so slow.
+
 
 
 
