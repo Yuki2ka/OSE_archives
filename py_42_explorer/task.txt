@@ -1,0 +1,172 @@
+in py_m2w
+
+## 1
+Editable messages panel / message caption
+implement buttons
+▲, ▼ (up down) to reorder mesages in source (chatML)
+remove ❌ from source (dont forget close linked files)
+collapse/expand message text by clicking # of message (e.g. 01)
+
+## 2
+Editable messages panel caption
+Editable blocks panel caption
+add global checkbox collapse editors text. on change - collapse/expand all and all new respect checked settings
+
+## 3
+Explorer | Text | messages | blocks - buttons
+double click to choose only clicked one
+single - toggle (existing behavior)
+
+
+optimize change role and optimize reordering of messages (up down buttons). think how path and language optimized.
+
+note: changing path, changing code language is currently fast. but change role with button or with edit role in chatML cause GUI blink and probably whole rebuild.  blink and probably not optimized
+
+================
+fix/improve image parser in both py and js
+
+##1
+
+i think it should use only known ext
+
+currently it spawn image on strings like
+
+/1111
+
+this is bug
+
+##2
+
+recognize audio extensions
+
+gui in block view spawn player:
+
+progress slider: ---time|remain-------
+
+buttons -10s play/pause +10s
+
+total time, size, volume (default 50%), checkbox autoplay next block
+
+for Py
+use just-playback. if format that just-playback cant play - use mpv (lazy load).
+
+after end of file (or last file) do not kill but allow user move position.
+
+for js use html5 audio
+
+
+=========
+Implemented the parser-side media fixes in both projects.
+
+### Image recognition fixed
+Image cards/references now require a **known image extension**:
+
+`apng, avif, bmp, gif, heic, jpeg, jpg, png, svg, tif, tiff, webp`
+
+So these no longer become images:
+
+- `/1111`
+- `https://example.test/1111`
+- Markdown image syntax whose target has no supported image extension
+
+URLs with query/hash still work, for example:
+
+- `photo.PNG?size=large`
+- `https://host/image.webp#preview`
+
+### Audio recognition added
+Recognized audio extensions:
+
+`aac, aiff, flac, m4a, mp3, oga, ogg, opus, wav, weba`
+
+Both parsers now expose audio references with source spans, media kind, and containing message ID.
+
+### Files changed
+**Python**
+- `src/image_reference_parser.py`
+- `src/audio_reference_parser.py` — new
+- `src/chatml_parser.py`
+- `tests/test_image_reference_parser.py`
+
+**JavaScript**
+- `src/media-reference-parser.js` — new shared image/audio recognizer
+- `src/chatml-parser.js`
+- `index.html` loads the media parser before the ChatML app
+
+### Validation
+- Python: `84 passed`
+- JS backend tests: passed
+- JS Unicode/backend regression suite: `58 passed, 0 failed`
+- Protocol-marker scans on modified parser files: clean
+
+The parser foundations for audio are now present. The next implementation step is the actual audio-card/player UI:
+- Python: optional lazy `just_playback`, with `mpv` fallback
+- JS: native HTML5 `<audio>` card with requested seek, slider, volume, autoplay-next controls
+======================
+
+
+
+
+
+
+
+Now rewrite the message card rendering with reorder/delete/collapse:
+
+Now update block cards for collapse too:
+
+Now add the action methods. Insert before the explorer panel section:
+
+Now the panel buttons single/double click behavior:
+
+Xvfb didn't persist across sessions — reinstall:
+
+All 23 checks pass. Run the full regression suite and take a screenshot:
+
+All three features implemented and verified. The screenshot in your viewer shows: message cards with ▲ ▼ ✕ buttons, card 01 (system) collapsed via its number click, the "collapse" checkbox in the messages caption, and boundary buttons correctly disabled (▲ on first, ▼ on last card).
+
+## 1. Message card controls
+
+- **▲ / ▼ reorder** — `_move_message` swaps the full message spans (open directive → close directive) in the source with **one** `backend.apply_edit`, preserving the text between them; boundary buttons are disabled; the moved message stays the active explorer target. Double-swap is byte-exact identity (tested).
+- **✕ remove** — `_delete_message` closes linked files *before* the blocks vanish (pitfall from the porting notes): explorer attachments are detached through the engine (which unbinds the registry) and their records deleted, then any manually-LINKed bindings on the message's blocks are unlinked and their projection originals dropped. Then the span plus trailing blank lines is removed. Verified: binding count drops to 0, attachment record gone, chunk gone from source.
+- **Collapse by clicking the number** (`01`, `02`…) — toggles that card's editor via `pack_forget`/`pack`; header row (role, buttons, range) stays visible. Works as a per-card override on top of the global checkbox.
+
+## 2. Global collapse checkboxes
+
+"collapse" checkbox in both the **Editable messages** and **Editable blocks** captions. Toggling clears per-card overrides and re-renders; **newly appearing cards respect the checked state** (tested: a message added while collapse-all is on is born collapsed), and clicking a card number still overrides individually.
+
+## 3. Panel buttons: single = toggle, double = solo
+
+Single click is **deferred 260 ms** then toggles (existing behavior); double click cancels the pending single and sets `visible_panels = {clicked}`. Tested: solo, toggle-after-solo, and double-click-cancels-pending-single.
+
+**Bonus fix:** the first screenshot revealed the message/block card frames overflowed the canvas width, pushing the new right-side buttons out of view — added `<Configure>` bindings that pin the inner frame width to the canvas, so cards now fit the pane exactly (visible in the final screenshot).
+
+**Regression status:** 81/81 pytest, explorer smoke (19 checks), paste smoke, new `tools/cards_smoke.py` (23 checks) — all green; marker scan clean.
+
+
+Now the GUI method and binding. Update `_render_messages` title label:
+
+Now add the `_cycle_message_role` method next to the other message actions:
+
+Now add smoke checks for role cycling:
+
+All 33 checks pass, including the tricky rename-following ones. Full regression:
+
+Done. The screenshot confirms it: the first message was cycled `system → assistant → user` — the source pane now reads `user` on the open directive, the card title shows **user**, the body is untouched, and the status bar shows `role: assistant → user`.
+
+## Implementation
+
+**Click the role label** in a message caption cycles `system → assistant → user → tool → system → …` (a custom/unknown role starts the cycle at `system`).
+
+Two subtleties made this more than a one-line edit:
+
+1. **Precise role span** — the role text is located *inside the open-directive line* (search after the directive marker, `openStart + len(START)`), replaced with one `backend.apply_edit`. Malformed directives are refused rather than guessed; an empty/`unnamed` role inserts right after the marker. The body is never touched.
+
+2. **Message ids embed the role** (`m:role:ordinal`), so changing the role changes the message's identity — everything keyed by the old id had to follow:
+   - re-parse **without** the previous tree (stable-id recovery could otherwise hand the old id to a *different* message that now legitimately owns that `role|ordinal` pair), and pick up the new id at the same card index;
+   - new `AttachmentStore.rename_message(old_id, new_id)` re-keys all explorer attachment records — **linked files follow the renamed message**, so the full/signature/none cycle keeps working after a role change;
+   - active-target highlight and per-card collapse override are re-keyed the same way.
+
+## Verification
+
+`tools/cards_smoke.py` grew to 33 checks — the new ones cover the full 4-step cycle with wrap-around, body preservation, and the rename-following behavior: attach a file → cycle the role → id changes `m:assistant:0 → m:user:0` → the attachment mode still reads `full` under the new id, and a subsequent `signature → none` cycle removes the chunk cleanly.
+

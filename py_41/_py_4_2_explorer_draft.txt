@@ -1,0 +1,110 @@
+draft. feel free to improve
+
+architecture representations of text in editor (for messages and code blocks).
+
+text is same but representation may be e.g. full text, base64, summary
+
+e.g. message toolbox has drop-down with full text, statistics
+
+if user select statistics it show string length instead of text and this code text block in chatML also become replaced by statistics but original text stored and possible switch back
+
+make architecture flexible and support case:
+
+chatML has image path.
+
+parser recognize path and create image block for it.
+
+block has dropdown to show image or statistics (e.g. size) or base64.
+
+## System Architecture
+
+**The essence of the system is ChatML, which forms the foundation and transforms into different editors.** If an image path is written there—fine, the path is stored, but the user may want to view it (load the image into the editor), then convert it to base64 and attach it to the chat as a new message or replace the previous path with the full representation. That is, ChatML can be anything from any typical model that knows nothing about this editor, without special "mode" markers in ChatML. Caching is organized separately.
+
+## Use Case
+
+The chat receives markdown with code. The user agrees with the architecture but wants to rewrite the functions. They click "replace functions with signatures" in the editor—they change in ChatML but the full text is still available. Need to think about how to handle this.
+
+**Add file system binding so code blocks synchronize with the file system. At this stage, this needs to be built into the architecture.** Example: chat sends source code—user adds full paths and saves to disk—a connection is established between the text block (or image) and the file on disk. If desired, the connection can be disabled.
+
+Currently we use simple, LLM-friendly syntax:
+
+```
+
+path/name.extr
+
+```lang
+
+...
+
+```
+
+```
+
+In the case of images and relative paths—need to come up with a way to store them fully so as not to clutter the chat. Keep in mind the system is already ported to Python and Rust, and we'll implement the File System API for JavaScript later.
+
+# Part 1: Use Cases
+
+These scenarios describe how a user interacts with the system and what the system should do "behind the scenes."
+
+## 0.
+open working folder. by default possible save files without absolute path. example
+main.c
+```c
+```
+Press save all blocks cause save (new/non linked) to working folder.
+
+
+## 1. Managing Code Projections
+
+**Scenario:** A user receives a large block of code from an LLM. They need to understand its structure without reading every line.
+
+**Action:** They click the **"Show Statistics"** or **"Fold to Signatures"** button.
+
+**Result in UI:** The block transforms into a compact card displaying metrics (lines, tokens) or a list of functions `def foo(): ...`).
+
+**ChatML State:** The text in the buffer changes to a condensed view (signatures), so the model in its next response also "sees" the structure.
+
+**Security Requirement:** The full source code never disappears. It is saved in temporary storage `OriginalsStore`) and linked to the object in ChatML. The user can click **"Restore Full Code"** at any time, and the text returns.
+
+---
+
+## 2. Working with Images
+
+**Scenario:** A link to an image appears in the chat: `![img](file:///C:/Users/LongPath/screenshot.png)` or a long Base64 string. The block receives it in the same format.
+
+**Action:** The user selects the **"Preview"** mode for the block.
+
+**Result in UI:** The block shows a preview of the image.
+
+**Action:** The user selects the **"Base64"** mode for the block.
+
+**Result:** ChatML changes the path to Base64.
+
+### Format Conversion (Base64 Roundtrip)
+
+**Requirement:** If the user edits a Base64 string, the system should correctly decode it back to the original text/image.
+
+**Security Requirement:** The full absolute path or Base64 data is saved in memory `FileSystemRegistry`) so that when needed (for example, "Embed as Base64"), it can be recovered and inserted back.
+
+---
+
+## 3. File System Integration (FS Linking)
+
+**Scenario:** An LLM sent code for `main.py`. The user wants to work with it as a real file on disk, not just text in the chat.
+
+**Action:** They enter the path `/project/src/main.py` and click **"Link to Disk"**.
+
+**Result:** The system saves the block's content to the file. The block is marked with a "Linked" icon.
+
+**Synchronization:** Changes in the editor automatically (or via a button) write to the file. If the file is changed externally—the editor warns or updates the block.
+
+**Disconnection:** The user can click **"Unlink"**, and the block becomes plain chat text again, without affecting the disk.
+
+
+## image
+chatML link -> image block
+
+example
+https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Wikipedia-logo-v2.svg/120px-Wikipedia-logo-v2.svg.png
+
+cause block that i can switch between link/image/base64 view in block -> link/base64 in chatML

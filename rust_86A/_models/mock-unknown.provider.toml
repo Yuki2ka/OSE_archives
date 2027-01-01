@@ -1,0 +1,11 @@
+[speed_stats]
+samples = 14
+ema_tok_s = 7138.972
+ema_chars_s = 26608.898
+ema_chars_per_token = 3.727
+last_tok_s = 11000.000
+last_chars_s = 41000.000
+last_chars_per_token = 3.727
+last_update_unix_ms = 1785634158028
+provider = "mock"
+model = "unknown"

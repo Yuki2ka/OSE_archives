@@ -1,0 +1,2 @@
+# Enables Tk previews for WebP, JPEG, and other raster image formats.
+Pillow>=10.0

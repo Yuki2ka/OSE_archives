@@ -1,0 +1,14 @@
+relative links related to selected folder
+
+1.mp3
+
+and selected A:\
+
+=
+
+A:\1.mp3
+
+
+
+ image, audio, video link parser and view
+

@@ -1,0 +1,27 @@
+[package]
+name = "singletext-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "SingleText editor engine: message-first chat history, sync backends, explorer, and optional LLM providers."
+
+[features]
+default = []
+# Slow/heavy: pulls llama-cpp-4 / llama-cpp-sys-4 and may build/link llama.cpp.
+llama-cpp = ["dep:llama-cpp-4", "dep:llama-cpp-sys-4"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+fastrand = { workspace = true }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+llama-cpp-4 = { version = "0.4", optional = true, features = ["cuda"] }
+llama-cpp-sys-4 = { version = "0.4", default-features = false, optional = true, features = ["cuda", "dynamic-link", "openmp", "mtmd"] }
+
+[lib]
+name = "singletext_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "benchmark"
+path = "src/bin/benchmark.rs"

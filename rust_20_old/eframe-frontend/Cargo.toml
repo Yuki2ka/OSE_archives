@@ -1,0 +1,14 @@
+[package]
+name = "singletext-eframe"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "SingleText native GUI built on egui/eframe (Standalone Rust GUI without webview)"
+
+[dependencies]
+singletext-core = { path = "../core" }
+eframe = "0.29.0"
+serde = { workspace = true }
+serde_json = { workspace = true }
+rfd = "0.15"
+fastrand = { workspace = true }

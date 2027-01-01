@@ -1,0 +1,89 @@
+@echo off
+REM ============================================================================
+REM ONE-TIME: compile llama.cpp (with CUDA) into the in-repo prebuilt folder.
+REM Run this ONCE. After it finishes, `cargo build` will link the result from
+REM z:\ed\vendor\llama_cuda (set via LLAMA_PREBUILT_DIR in .cargo/config.toml)
+REM and never recompile CUDA again (even after `cargo clean`).
+REM
+REM The build tree and the raw CMake install live ONLY in %TEMP% and are
+REM deleted at the end, so no 300+ MB leftover is left lying around. The final
+REM artifacts land in z:\ed\vendor\llama_cuda (Git-LFS) via tools/seed_vendor.py,
+REM which is the single shared prebuilt used by both `cargo build` and packaging/CI.
+REM
+REM Prereqs (install first):
+REM   - CUDA Toolkit 13.3  (nvcc on PATH; CUDA_PATH set)
+REM   - CMake
+REM   - LLVM/clang (for bindgen, used by the Rust crate later)
+REM   - Visual Studio 2022 (or 2026) build tools
+REM ============================================================================
+
+call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat"
+
+REM Locate the exact llama.cpp source the llama-cpp-sys-4 crate vendors.
+REM (llama-cpp-4 depends on llama-cpp-sys-4, which is the crate that actually
+REM vendors llama.cpp; its bindgen-generated bindings are ABI-matched to it.)
+REM NOTE: `for /d` with nested wildcards (src\*\llama-cpp-sys-4-*\llama.cpp)
+REM is unreliable in cmd.exe (the intermediate `*` segments often don't
+REM expand), which is why this used to fail with "could not find ... source".
+REM Enumerate the registry src dirs explicitly instead, and keep the highest
+REM llama-cpp-sys-4 version found (matches the crate the project resolves).
+set "SRC="
+for /f "delims=" %%r in ('dir /b /ad "C:\Users\asd11\.cargo\registry\src" 2^>nul') do (
+  for /f "delims=" %%v in ('dir /b /ad "C:\Users\asd11\.cargo\registry\src\%%r\llama-cpp-sys-4-*" 2^>nul') do (
+    if exist "C:\Users\asd11\.cargo\registry\src\%%r\%%v\llama.cpp" (
+      set "SRC=C:\Users\asd11\.cargo\registry\src\%%r\%%v\llama.cpp"
+    )
+  )
+)
+if "%SRC%"=="" (
+  echo ERROR: could not find the llama-cpp-sys-4 vendored llama.cpp source in the cargo registry.
+  echo Make sure the crate has been extracted at least once - e.g. run `cargo build`
+  echo ^(run `cargo build` once so cargo unpacks llama-cpp-sys-4 into the registry^)
+  pause
+  exit /b 1
+)
+echo Using llama.cpp source: %SRC%
+
+set "BUILD=%TEMP%\llama_cuda_build"
+set "INSTALL=%TEMP%\llama_cuda_install"
+set "VENDOR=%~dp0vendor\llama_cuda"
+
+if exist "%BUILD%" rmdir /s /q "%BUILD%"
+if exist "%INSTALL%" rmdir /s /q "%INSTALL%"
+cmake -S "%SRC%" -B "%BUILD%" ^
+  -G Ninja ^
+  -DCMAKE_BUILD_TYPE=Release ^
+  -DCMAKE_CXX_FLAGS="-DGGML_SCHED_MAX_SPLIT_INPUTS=256" ^
+  -DGGML_CUDA=ON ^
+  -DBUILD_SHARED_LIBS=ON ^
+  -DLLAMA_BUILD_MTMD=ON ^
+  -DLLAMA_CURL=OFF ^
+  -DLLAMA_BUILD_TESTS=OFF ^
+  -DLLAMA_BUILD_EXAMPLES=OFF ^
+  -DLLAMA_BUILD_TOOLS=OFF ^
+  -DLLAMA_BUILD_SERVER=OFF ^
+  -DLLAMA_BUILD_APP=OFF ^
+  -DLLAMA_BUILD_POCS=OFF ^
+  -DCMAKE_INSTALL_PREFIX="%INSTALL%"
+
+cmake --build "%BUILD%"
+cmake --install "%BUILD%"
+
+echo.
+echo Done. Prebuilt CUDA llama.cpp is staged in: %INSTALL%
+echo Seeding it into the in-repo prebuilt (Git-LFS): %VENDOR%
+python tools/seed_vendor.py --prebuilt "%INSTALL%"
+
+echo.
+echo Cleaning up temp build tree (%BUILD%) and temp install (%INSTALL%)...
+rmdir /s /q "%BUILD%"
+rmdir /s /q "%INSTALL%"
+
+echo.
+echo Done. Prebuilt CUDA llama.cpp is now in: %VENDOR%
+echo   - import libs: %VENDOR%\lib  (llama.lib, ggml.lib, ...)
+echo   - shared DLLs: %VENDOR%\bin  (llama.dll, ggml.dll, ggml-cuda.dll, cublas*.dll, ...)
+echo.
+echo Next: run `cargo build` in z:\ed (LLAMA_PREBUILT_DIR is set in .cargo/config.toml).
+echo If you rebuilt the libs, first: cargo clean -p llama-cpp-sys-4
+pause

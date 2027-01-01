@@ -1,0 +1,23 @@
+[package]
+name = "singletext-server"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "Local OpenAI-compatible server stub (requires llama-cpp feature)."
+
+[workspace]
+members = ["."]
+
+define = { "CARGO_TARGET_DIR" = "../../target" }
+
+[features]
+default = ["llama-cpp"]
+llama-cpp = ["singletext-core/llama-cpp"]
+http-api = []
+
+[[bin]]
+name = "server"
+path = "src/main.rs"
+
+[dependencies]
+singletext-core = { path = "../core", default-features = false, features = ["llama-cpp"] }

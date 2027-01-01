@@ -1,0 +1,10 @@
+
+
+you next task is to think about new feature:
+
+i want draw text that probably in KV cache highlighted in green (in chatML text panel ) and text after the first (closest to begin of text) edit highlight pink. to represent point where kv may be broken and next text will cause heavy computation.
+
+think how to better determine this point based on last inference result (that make all green after answer end) and current edits that make all after it - pink. to test it - i think good to add button 'imagine  kv cached' - that make all green. same way as if we got message from llm and know all in real cache
+
+make short plan of recommended architecture. 
+

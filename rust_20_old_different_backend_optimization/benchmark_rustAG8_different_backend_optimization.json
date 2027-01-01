@@ -1,0 +1,34 @@
+{ "results": [
+  {
+    "project": "rustAG8_different_backend_optimization",
+    "timestamp": "1784807692",
+    "backend_results": [
+      { "scenario": "typing", "backend": "PieceTable (direct)", "wall_ms": 0.7831, "ops_per_ms": 4889.7 },
+      { "scenario": "typing", "backend": "SyncPump (slot)",    "wall_ms": 9.631,  "ops_per_ms": 408.8 },
+      { "scenario": "llm1",   "backend": "PieceTable (direct)", "wall_ms": 0.8314, "ops_per_ms": 4650.9 },
+      { "scenario": "llm1",   "backend": "SyncPump (slot)",    "wall_ms": 9.5948, "ops_per_ms": 415.3 },
+      { "scenario": "llm5",   "backend": "PieceTable (direct)", "wall_ms": 0.7602, "ops_per_ms": 5040.6 },
+      { "scenario": "llm5",   "backend": "SyncPump (slot)",    "wall_ms": 9.6006, "ops_per_ms": 406.3 },
+      { "scenario": "firehose","backend": "PieceTable (direct)", "wall_ms": 0.7723, "ops_per_ms": 4980.6 },
+      { "scenario": "firehose","backend": "SyncPump (slot)",    "wall_ms": 9.5982, "ops_per_ms": 405.4 },
+      { "scenario": "swap",    "backend": "PieceTable (direct)", "wall_ms": 0.861,  "ops_per_ms": 3840.5 },
+      { "scenario": "swap",    "backend": "SyncPump (slot)",    "wall_ms": 9.8375, "ops_per_ms": 400.7 }
+    ]
+  },
+  {
+    "project": "rust",
+    "timestamp": "1784807692",
+    "backend_results": [
+      { "scenario": "typing", "backend": "PieceTable (direct)", "wall_ms": 0.733,  "ops_per_ms": 5114.7 },
+      { "scenario": "typing", "backend": "SyncPump (slot)",    "wall_ms": 12.0985, "ops_per_ms": 314.4 },
+      { "scenario": "llm1",   "backend": "PieceTable (direct)", "wall_ms": 0.7579, "ops_per_ms": 5140.6 },
+      { "scenario": "llm1",   "backend": "SyncPump (slot)",    "wall_ms": 11.7926, "ops_per_ms": 333.1 },
+      { "scenario": "llm5",   "backend": "PieceTable (direct)", "wall_ms": 0.763,  "ops_per_ms": 5042.2 },
+      { "scenario": "llm5",   "backend": "SyncPump (slot)",    "wall_ms": 11.6499, "ops_per_ms": 327.7 },
+      { "scenario": "firehose","backend": "PieceTable (direct)", "wall_ms": 0.8021, "ops_per_ms": 4740.7 },
+      { "scenario": "firehose","backend": "SyncPump (slot)",    "wall_ms": 11.4983, "ops_per_ms": 343.4 },
+      { "scenario": "swap",    "backend": "PieceTable (direct)", "wall_ms": 0.7015, "ops_per_ms": 5275.9 },
+      { "scenario": "swap",    "backend": "SyncPump (slot)",    "wall_ms": 11.3319, "ops_per_ms": 349.5 }
+    ]
+  }
+]}

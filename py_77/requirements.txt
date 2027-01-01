@@ -1,0 +1,5 @@
+# Enables Tk previews for WebP, JPEG, and other raster image formats.
+Pillow>=10.0
+
+# Optional preferred local audio backend; mpv is used lazily as fallback.
+just_playback>=0.1.5

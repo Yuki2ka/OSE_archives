@@ -1,0 +1,43 @@
+unzip js project
+
+create a plan to implement (port) explorer similar way as you done in python.
+
+summary experience you got and pitfalls.
+
+Note js version is local and should work with File system API  file:/// without CORS and load images as img tag without CORS.
+
+
+
+create similar plan for rust (we have rust port same) . i did not upload rust - but it is mainly same stage as initial py and js. so plan is similar.
+
+
+
+
+Unzipped the JS project to `js_m2w/` and studied it (no-build IIFE scripts, 3-pane CSS grid, shared parser, two backends, no projection/file layer at all). Three documents created:
+
+## 1. `PORTING_NOTES.md` — experience summary & pitfalls from the Python port
+
+**What worked (keep):** path-line-as-block-name is the entire linking model (survives reparse/restart, zero hidden syntax); UI-free engine + thin GUI glue (26 tests without a display); "none keeps the record" with message-relative anchor + cached text; reconcile-don't-error on hand-deleted chunks; auto-sized fences.
+
+**Pitfalls actually hit:**
+1. **The `padded` flag** — you can't infer locally on delete whether the preceding blank line was yours; record it at insert time (this broke byte-exactness in the empty-message case)
+2. **Trailing-newline fidelity** — never normalize at the chunk boundary; my first test expectations were wrong, not the code
+3. **Unbind before delete** — registry is keyed by backend block id, resolve it *before* the chunk vanishes
+4. **Re-parse between bulk edits** — every edit shifts offsets; "one big batched edit" is the optimization that corrupts documents
+5. **Test-order coupling** — reset to a known base before each smoke scenario group
+6. **Layout math hardcoded to pane count** — generalize to N panes *before* adding the pane
+7. Marker safety is easiest to violate in *test fixtures and plan docs*
+
+## 2. `js_m2w/EXPLORER_PLAN_JS.md` — honoring your file:/// constraints
+
+The key deltas from Python:
+- **No fetch, ever** (blocked on file:// regardless of CORS headers). Primary path: **File System Access API** — `showDirectoryPicker()` handle as working root, handle persisted in IndexedDB with permission re-request on reload. Fallback for Firefox: read-only snapshot via `webkitdirectory`/drag-drop, with `capabilities()` hiding sync buttons.
+- **Images without CORS**: `URL.createObjectURL(await handle.getFile())` → blob: URL into `<img>` — no file:/// paths in `img.src`, no CORS, document still stores only the relative path line; objectURL lifecycle managed.
+- **fs-adapter interface** so the engine tests run in Node with a memory mock (same trick as the Tk-free Python engine).
+- JS-specific risks called out: async cycle races (in-flight guard), permission revocation mid-session, UTF-16 offsets are already native — don't convert.
+
+## 3. `EXPLORER_PLAN_RUST.md`
+
+Same phase structure, with the Rust-specific traps front-loaded: **offset semantics decided first** (UTF-8 bytes vs chars — char-boundary asserts; line-start snapping makes it hold by construction), borrow checker *enforcing* pitfall #4 (can't hold a stale `&Tree` across `apply_edit` — lean into it), threaded `walkdir` folder-cycle with `AtomicBool` cancel, egui `SidePanel` making the N-pane problem vanish, and immediate-mode caching so the tree doesn't hit the filesystem every frame. Gates: `cargo test` / `clippy -D warnings` / `fmt` / marker scan.
+
+All three docs pass the protocol-marker scan. The JS plan is in your viewer; the other two are `PORTING_NOTES.md` and `EXPLORER_PLAN_RUST.md` in the workspace root. Want me to start implementing JS Phase 1 (engine + file-blocks with Node tests)?

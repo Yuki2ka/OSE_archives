@@ -1,0 +1,1528 @@
+{
+  "schema": "singletext-sync-benchmark/v1",
+  "created_at": "2026-08-03T01:10:52.166Z",
+  "platform": {
+    "node": "v20.20.2",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "options": {
+    "tokens": 500,
+    "reps": 3,
+    "scenarios": [
+      "message_stream",
+      "large_message_stream",
+      "source_stream",
+      "block_stream",
+      "paste"
+    ]
+  },
+  "measured": "backend setup excluded; edit loop plus final pump drain included",
+  "rows": [
+    {
+      "version": "js_78",
+      "scenario": "message_stream",
+      "backend": "message",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 3.581216999999995,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 731,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 3.2511460000000056,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 731,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 4.610523000000001,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 731,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 3.581216999999995,
+      "p95_ms": 4.610523000000001,
+      "min_ms": 3.2511460000000056,
+      "max_ms": 4.610523000000001,
+      "ops": 500
+    },
+    {
+      "version": "js_78",
+      "scenario": "message_stream",
+      "backend": "piece",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 3.400302999999994,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 4.516486999999998,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 11.92772500000001,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 4.516486999999998,
+      "p95_ms": 11.92772500000001,
+      "min_ms": 3.400302999999994,
+      "max_ms": 11.92772500000001,
+      "ops": 500
+    },
+    {
+      "version": "js_78",
+      "scenario": "message_stream",
+      "backend": "slot",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 11.968452000000013,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 7.0451249999999845,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 6.253625999999997,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 7.0451249999999845,
+      "p95_ms": 11.968452000000013,
+      "min_ms": 6.253625999999997,
+      "max_ms": 11.968452000000013,
+      "ops": 500
+    },
+    {
+      "version": "js_88",
+      "scenario": "message_stream",
+      "backend": "message",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 2.562632000000008,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 731,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 2.466899000000012,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 731,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 10.359389000000021,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 731,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 2.562632000000008,
+      "p95_ms": 10.359389000000021,
+      "min_ms": 2.466899000000012,
+      "max_ms": 10.359389000000021,
+      "ops": 500
+    },
+    {
+      "version": "js_88",
+      "scenario": "message_stream",
+      "backend": "piece",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 3.4451860000000067,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 8.264712000000003,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 2.1090989999999863,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 3.4451860000000067,
+      "p95_ms": 8.264712000000003,
+      "min_ms": 2.1090989999999863,
+      "max_ms": 8.264712000000003,
+      "ops": 500
+    },
+    {
+      "version": "js_88",
+      "scenario": "message_stream",
+      "backend": "slot",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 7.849753000000021,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 14.122447999999991,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 12.103290000000015,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 12.103290000000015,
+      "p95_ms": 14.122447999999991,
+      "min_ms": 7.849753000000021,
+      "max_ms": 14.122447999999991,
+      "ops": 500
+    },
+    {
+      "version": "js_78",
+      "scenario": "large_message_stream",
+      "backend": "message",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 0.6533220000000028,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 68135,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 0.7698060000000169,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 68135,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 1.1017840000000092,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 68135,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 0.7698060000000169,
+      "p95_ms": 1.1017840000000092,
+      "min_ms": 0.6533220000000028,
+      "max_ms": 1.1017840000000092,
+      "ops": 500
+    },
+    {
+      "version": "js_88",
+      "scenario": "large_message_stream",
+      "backend": "message",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 3.892858999999987,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 68135,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 3.372657000000004,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 68135,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 3.4874429999999847,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 68135,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 3.4874429999999847,
+      "p95_ms": 3.892858999999987,
+      "min_ms": 3.372657000000004,
+      "max_ms": 3.892858999999987,
+      "ops": 500
+    },
+    {
+      "version": "js_78",
+      "scenario": "source_stream",
+      "backend": "message",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 4.374325999999996,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 731,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 4.010337999999933,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 731,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 3.157925999999975,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 731,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 4.010337999999933,
+      "p95_ms": 4.374325999999996,
+      "min_ms": 3.157925999999975,
+      "max_ms": 4.374325999999996,
+      "ops": 500
+    },
+    {
+      "version": "js_78",
+      "scenario": "source_stream",
+      "backend": "piece",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 4.232952999999952,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 3.0077400000000125,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 2.845839000000069,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 3.0077400000000125,
+      "p95_ms": 4.232952999999952,
+      "min_ms": 2.845839000000069,
+      "max_ms": 4.232952999999952,
+      "ops": 500
+    },
+    {
+      "version": "js_78",
+      "scenario": "source_stream",
+      "backend": "slot",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 11.853930999999989,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 8.41822000000002,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 6.051669000000061,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 8.41822000000002,
+      "p95_ms": 11.853930999999989,
+      "min_ms": 6.051669000000061,
+      "max_ms": 11.853930999999989,
+      "ops": 500
+    },
+    {
+      "version": "js_88",
+      "scenario": "source_stream",
+      "backend": "message",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 2.356636999999978,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 731,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 2.380549999999971,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 731,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 2.2805980000000545,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 731,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 2.356636999999978,
+      "p95_ms": 2.380549999999971,
+      "min_ms": 2.2805980000000545,
+      "max_ms": 2.380549999999971,
+      "ops": 500
+    },
+    {
+      "version": "js_88",
+      "scenario": "source_stream",
+      "backend": "piece",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 6.622074999999995,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 2.3991060000000743,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 2.228902000000062,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 2.3991060000000743,
+      "p95_ms": 6.622074999999995,
+      "min_ms": 2.228902000000062,
+      "max_ms": 6.622074999999995,
+      "ops": 500
+    },
+    {
+      "version": "js_88",
+      "scenario": "source_stream",
+      "backend": "slot",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 19.63962700000002,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 6.600124000000051,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 5.133662999999956,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 6.600124000000051,
+      "p95_ms": 19.63962700000002,
+      "min_ms": 5.133662999999956,
+      "max_ms": 19.63962700000002,
+      "ops": 500
+    },
+    {
+      "version": "js_78",
+      "scenario": "block_stream",
+      "backend": "message",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 1.4003819999999223,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 1.3821219999999812,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 1.750778000000082,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 1.4003819999999223,
+      "p95_ms": 1.750778000000082,
+      "min_ms": 1.3821219999999812,
+      "max_ms": 1.750778000000082,
+      "ops": 500
+    },
+    {
+      "version": "js_78",
+      "scenario": "block_stream",
+      "backend": "piece",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 1.5194649999999683,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 1.45622800000001,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 1.4842309999999088,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 1.4842309999999088,
+      "p95_ms": 1.5194649999999683,
+      "min_ms": 1.45622800000001,
+      "max_ms": 1.5194649999999683,
+      "ops": 500
+    },
+    {
+      "version": "js_78",
+      "scenario": "block_stream",
+      "backend": "slot",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 4.6814110000000255,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 4.6041499999998905,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 4.621881999999914,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 4.621881999999914,
+      "p95_ms": 4.6814110000000255,
+      "min_ms": 4.6041499999998905,
+      "max_ms": 4.6814110000000255,
+      "ops": 500
+    },
+    {
+      "version": "js_88",
+      "scenario": "block_stream",
+      "backend": "message",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 3.3745119999999815,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 3.2693199999999933,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 2.9611220000000458,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 3.2693199999999933,
+      "p95_ms": 3.3745119999999815,
+      "min_ms": 2.9611220000000458,
+      "max_ms": 3.3745119999999815,
+      "ops": 500
+    },
+    {
+      "version": "js_88",
+      "scenario": "block_stream",
+      "backend": "piece",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 1.526899999999955,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 1.4988329999999905,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 1.5463540000000648,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 500,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 1.526899999999955,
+      "p95_ms": 1.5463540000000648,
+      "min_ms": 1.4988329999999905,
+      "max_ms": 1.5463540000000648,
+      "ops": 500
+    },
+    {
+      "version": "js_88",
+      "scenario": "block_stream",
+      "backend": "slot",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 4.279439000000025,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 4.689869999999928,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 4.550873000000024,
+          "ops": 500,
+          "accepted": 500,
+          "rejected": 0,
+          "final_len": 730,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 500,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 4.550873000000024,
+      "p95_ms": 4.689869999999928,
+      "min_ms": 4.279439000000025,
+      "max_ms": 4.689869999999928,
+      "ops": 500
+    },
+    {
+      "version": "js_78",
+      "scenario": "paste",
+      "backend": "message",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 13.841674000000012,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 13.76063099999999,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 12.709914000000026,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 13.76063099999999,
+      "p95_ms": 13.841674000000012,
+      "min_ms": 12.709914000000026,
+      "max_ms": 13.841674000000012,
+      "ops": 1
+    },
+    {
+      "version": "js_78",
+      "scenario": "paste",
+      "backend": "piece",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 0.6932610000000068,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 0.4470280000000457,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 0.4403059999999641,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 0.4470280000000457,
+      "p95_ms": 0.6932610000000068,
+      "min_ms": 0.4403059999999641,
+      "max_ms": 0.6932610000000068,
+      "ops": 1
+    },
+    {
+      "version": "js_78",
+      "scenario": "paste",
+      "backend": "slot",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 0.4893819999999778,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 0.43938700000001063,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 0.4014630000000352,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 0.43938700000001063,
+      "p95_ms": 0.4893819999999778,
+      "min_ms": 0.4014630000000352,
+      "max_ms": 0.4893819999999778,
+      "ops": 1
+    },
+    {
+      "version": "js_88",
+      "scenario": "paste",
+      "backend": "message",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 16.25155899999993,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 12.09984099999997,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 8.61844700000006,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 12.09984099999997,
+      "p95_ms": 16.25155899999993,
+      "min_ms": 8.61844700000006,
+      "max_ms": 16.25155899999993,
+      "ops": 1
+    },
+    {
+      "version": "js_88",
+      "scenario": "paste",
+      "backend": "piece",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 0.6695630000000392,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 0.47956199999998717,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 0.4442070000000058,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 0.47956199999998717,
+      "p95_ms": 0.6695630000000392,
+      "min_ms": 0.4442070000000058,
+      "max_ms": 0.6695630000000392,
+      "ops": 1
+    },
+    {
+      "version": "js_88",
+      "scenario": "paste",
+      "backend": "slot",
+      "correct": true,
+      "samples": [
+        {
+          "wall_ms": 1.8208349999999882,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 0.4143530000000055,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        },
+        {
+          "wall_ms": 0.47103900000001886,
+          "ops": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "final_len": 4310,
+          "correct": true,
+          "stats": {
+            "applied": 0,
+            "dropped": 0,
+            "ops": 0,
+            "coalesced": 0
+          }
+        }
+      ],
+      "median_ms": 0.47103900000001886,
+      "p95_ms": 1.8208349999999882,
+      "min_ms": 0.4143530000000055,
+      "max_ms": 1.8208349999999882,
+      "ops": 1
+    }
+  ],
+  "firehose": {
+    "js_78": {
+      "samples": [
+        {
+          "wall_ms": 0.2538130000000365,
+          "offered": 500,
+          "rejected": 0,
+          "applied": 1,
+          "coalesced": 499,
+          "peak_depth": 500,
+          "flushes": 1
+        },
+        {
+          "wall_ms": 0.276662999999985,
+          "offered": 500,
+          "rejected": 0,
+          "applied": 1,
+          "coalesced": 499,
+          "peak_depth": 500,
+          "flushes": 1
+        },
+        {
+          "wall_ms": 0.3626600000000053,
+          "offered": 500,
+          "rejected": 0,
+          "applied": 1,
+          "coalesced": 499,
+          "peak_depth": 500,
+          "flushes": 1
+        }
+      ],
+      "median_ms": 0.276662999999985,
+      "rejected": 0
+    },
+    "js_88": {
+      "samples": [
+        {
+          "wall_ms": 0.24142199999994318,
+          "offered": 500,
+          "rejected": 0,
+          "applied": 1,
+          "coalesced": 499,
+          "peak_depth": 500,
+          "flushes": 1
+        },
+        {
+          "wall_ms": 0.6124859999999899,
+          "offered": 500,
+          "rejected": 0,
+          "applied": 1,
+          "coalesced": 499,
+          "peak_depth": 500,
+          "flushes": 1
+        },
+        {
+          "wall_ms": 0.22936000000004242,
+          "offered": 500,
+          "rejected": 0,
+          "applied": 1,
+          "coalesced": 499,
+          "peak_depth": 500,
+          "flushes": 1
+        }
+      ],
+      "median_ms": 0.24142199999994318,
+      "rejected": 0
+    }
+  },
+  "message_speedup_js78_over_js88": {
+    "message_stream": 1.3974761104988873,
+    "large_message_stream": 0.2207365109623355,
+    "source_stream": 1.7017207147303428,
+    "block_stream": 0.42834045000181237,
+    "paste": 1.1372571755281764
+  }
+}

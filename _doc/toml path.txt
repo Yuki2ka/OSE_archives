@@ -1,0 +1,14 @@
+
+
+ensure now set active model via click toml in explorer
+
+
+we need same behavior:
+
+ folder _models 
+
+if user select gguf ,  paste or open gguf in any way - create toml config. 
+
+if api providers found - show as virtual (not saved) configs that user can save to files
+
+

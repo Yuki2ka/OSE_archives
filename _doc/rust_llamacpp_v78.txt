@@ -1,0 +1,26 @@
+
+improve speed and statistics collection
+# collect symbols/time
+	rationale : because in cases of API http we do not have token/s
+	also some api return statistics in last message. think how to save it.
+
+	
+# API modes
+	collect similar way as FFI and save to csv available data
+	
+# console chat	
+	collect available data in similar way
+	
+# improve _benchmarks\plot_speed_benchmark.py
+	to support symbols/time speed
+	
+	
+
+on app exit it save (serialize) all collected data
+it saved on app exit but not on each http packet
+
+
+@@ menu has possibility to  
+	get last speed save point data from .
+	flush 
+	discard in-memory data

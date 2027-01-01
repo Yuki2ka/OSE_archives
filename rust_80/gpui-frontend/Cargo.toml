@@ -1,0 +1,21 @@
+[package]
+name = "singletext-gpui"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "SingleText native GUI built on GPUI (Zed's framework)"
+
+[dependencies]
+singletext-core = { path = "../core" }
+
+# Plain git sources (no `rev`) so they match gpui-component's own sources and
+# the resolver unifies everything to one `gpui`. See the project README for the
+# rationale (multiple `gpui` versions in the graph is a hard build failure).
+gpui = { git = "https://github.com/zed-industries/zed", features = ["wayland", "x11"] }
+gpui_platform = { git = "https://github.com/zed-industries/zed", features = ["wayland", "x11"] }
+gpui-component = { git = "https://github.com/longbridge/gpui-component", features = ["tree-sitter-markdown"] }
+
+serde = { workspace = true }
+serde_json = { workspace = true }
+fastrand = { workspace = true }
+rfd = "0.15"

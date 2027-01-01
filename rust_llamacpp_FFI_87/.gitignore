@@ -1,0 +1,9 @@
+*/target/*
+/dist
+/_templates
+gpui_editor_settings.toml
+crash_backtrace.txt
+/vendor
+Cargo.lock
+target/*
+

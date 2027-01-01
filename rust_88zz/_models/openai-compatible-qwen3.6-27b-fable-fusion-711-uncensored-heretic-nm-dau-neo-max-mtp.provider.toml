@@ -1,0 +1,11 @@
+[speed_stats]
+samples = 1
+ema_tok_s = 33.379
+ema_chars_s = 132.928
+ema_chars_per_token = 3.982
+last_tok_s = 33.379
+last_chars_s = 132.928
+last_chars_per_token = 3.982
+last_update_unix_ms = 1785737850393
+provider = "openai-compatible"
+model = "qwen3.6-27b-fable-fusion-711-uncensored-heretic-nm-dau-neo-max-mtp"

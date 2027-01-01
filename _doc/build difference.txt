@@ -1,0 +1,13 @@
+Variant	GUI / Zed	llama.cpp / CUDA	External HTTP API
+Current GUI	Yes	Yes	Yes
+Current console	No	Yes	Yes
+API-only GUI	Yes	No	Yes
+API-only console	No	No	Yes
+
+The API-only build does not:
+
+scan _models
+show .gguf files
+offer local GGUF/FFI choices
+import or compile llama.cpp
+require CUDA

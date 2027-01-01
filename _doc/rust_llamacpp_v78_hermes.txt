@@ -1,0 +1,65 @@
+1.
+
+in rust project implement new build flag and start argument to run our HTTP OpenAI-compatible /v1/chat/completions API
+
+add
+
+build-and-run-console-only-server.py
+
+build-and-run-server.py
+
+/v1/chat/completions API
+
+port 1232
+
+
+
+2.
+read LLM_chat_hermes_ask.py
+
+
+implement in rust project: menu ask for Hermes - same as in py example
+if yes and if local gguf selected then probably better use
+HTTP Bridge 
+Run a local HTTP server inside the Rust app that wraps the already-loaded LlamaSession/LlamaGenerator with an OpenAI-compatible /v1/chat/completions API, then point Hermes at it:
+
+# Hermes config
+AIAgent(
+    base_url="http://127...",
+    api_key="any",
+    model="local",
+    ...
+)
+
+
+this allow to run Hermes inside this rust with FFI loaded models
+
+it should ask and use Hermes it via http when selected api or our server. Startup should show similar menu as provided LLM_chat_hermes_ask.py example. to ask about Hermes
+
+
+2. Updated Hermes startup behavior:
+   - Console startup now asks the Hermes question with wording matching the Python example more closely:
+
+```text
+[?] Route this run through the Hermes autonomous agent?
+  [*] Yes (Hermes AIAgent drives the provider)
+  [2] No  (direct HTTP/provider chat, as usual)
+Select:
+```
+
+3. Hermes now routes through HTTP when:
+   - a selected provider is already an API endpoint, e.g. LM Studio / Ollama / llama.cpp / Kilo Gateway;
+   - the selected provider is the Rust app’s own local server on `http://127.0.0.1:1232`;
+   - a local GGUF is selected and the `server` feature is enabled, in which case Rust spawns its own HTTP bridge and points Hermes at:
+
+```text
+http://127.0.0.1:1232/v1
+api_key="any"
+model="local"
+```
+
+4. Added the Rust server itself to the provider discovery menu:
+   - `GPUI_TEXT_EDITOR SERVER (http://127.0.0.1:1232)`
+
+5. Hermes integration is now available for API providers even when the `server` feature is not enabled.
+   - If a local GGUF is selected without the `server` feature, it prints a clear message telling the user to rebuild with `--features server` or use `build-and-run-console-only-server.py`.

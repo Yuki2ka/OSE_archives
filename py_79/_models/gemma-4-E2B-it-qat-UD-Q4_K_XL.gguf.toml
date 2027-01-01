@@ -1,0 +1,10 @@
+temp = 0.7
+top_k = 40
+top_p = 0.95
+repeat_penalty = 1.0
+
+[token_stats]
+ctx = 2048
+tokens_per_byte = "0.432343"
+tokens_per_char = "0.494340"
+last_update = 1784298483

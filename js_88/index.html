@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SingleText — ChatML</title><style>
+:root{--bg:#f4f2eb;--panel:#fffdf7;--ink:#171713;--line:#d6d2c5;--accent:#ff5b35;--acid:#d9f44a;--muted:#77776d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+.app{height:100%;display:grid;grid-template-rows:64px minmax(0,1fr) 30px}
+.top{display:flex;align-items:stretch;border-bottom:1px solid var(--ink);background:var(--panel);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:-.04em;font-size:19px;padding:0 20px;border-right:1px solid var(--ink);display:flex;align-items:center}
+.hint{font:10px ui-monospace,monospace;color:var(--muted);padding:0 14px;display:flex;align-items:center}
+.controls{margin-left:auto;display:flex;align-items:stretch;flex-wrap:wrap}
+.control-label{font:800 9px ui-monospace,monospace;letter-spacing:.08em;color:var(--muted);padding:0 8px;display:flex;align-items:center}
+.switch,.layouts{display:flex;border-left:1px solid var(--line)}
+button{border:0;border-left:1px solid var(--line);background:transparent;padding:0 12px;font:800 9px ui-monospace,monospace;letter-spacing:.04em;cursor:pointer;color:var(--ink);transition:background .15s,color .15s,transform .05s}
+button:hover{background:#ece9de}
+button.active{background:var(--ink);color:#fff}
+button.active:hover{background:#000}
+button.reset{background:var(--acid);border-left:1px solid var(--ink)}
+button.reset:hover{filter:brightness(.95)}
+button:active{transform:translateY(1px)}
+/* Panel toggles: distinct active colors for visual feedback */
+.layouts button[data-panel="source"].active{background:var(--ink);color:#fff}
+.layouts button[data-panel="messages"].active{background:var(--accent);color:#fff}
+.layouts button[data-panel="blocks"].active{background:var(--acid);color:var(--ink);border-left-color:var(--ink)}
+.layouts button[data-panel="explorer"].active{background:#2f6f4f;color:#fff}
+.layouts button.active{box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.panes{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;min-height:0;transition:grid-template-columns .2s}
+.pane{min-width:0;min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--ink);background:var(--panel);transition:opacity .18s}
+.pane:last-child{border-right:0}
+.pane.hidden{display:none !important}
+.head{height:42px;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;border-bottom:1px solid var(--line);font:800 10px ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+.head em{font-style:normal;color:var(--accent)}
+textarea{font:13px/1.65 SFMono-Regular,Consolas,monospace;color:var(--ink);caret-color:var(--accent);tab-size:4}
+textarea:focus{outline:2px solid var(--accent);outline-offset:-2px}
+.source{resize:none;border:0;width:100%;height:100%;padding:19px;background:var(--panel);white-space:pre;overflow:auto}
+/* KV underlay: a <pre> painted behind a transparent <textarea>.  Every metric
+   that affects glyph position must match between the two elements, or the
+   highlight drifts away from the text it marks. */
+.source-wrap{position:relative;flex:1;min-height:0}
+.source-wrap>.source{position:absolute;inset:0;font:13px/1.65 SFMono-Regular,Consolas,monospace;tab-size:4;margin:0;border:0;padding:19px;white-space:pre}
+.kv-underlay{z-index:0;color:transparent;overflow:hidden;pointer-events:none;background:var(--panel)}
+#source{z-index:1;background:transparent}
+.kv-green{background:rgba(44,171,99,.14)}
+.kv-pink{background:rgba(255,91,53,.10)}
+.kv-legend{display:flex;align-items:center;gap:6px}
+.kv-swatch{display:inline-block;width:9px;height:9px;border:1px solid rgba(23,23,19,.25)}
+.kv-swatch.green{background:rgba(44,171,99,.45)}
+.kv-swatch.pink{background:rgba(255,91,53,.40)}
+.list{overflow:auto;min-height:0;flex:1}
+.card{border-bottom:1px solid var(--ink);background:var(--bg);animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+.card:focus-within{background:#fffef9}
+.card-head{height:39px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:0 11px;font-size:12px;font-weight:800}
+.tag{font:800 9px ui-monospace,monospace;letter-spacing:.06em;background:var(--acid);padding:3px 5px}
+.meta{margin-left:auto;color:var(--muted);font:9px ui-monospace,monospace}
+.card textarea{display:block;width:100%;min-height:40px;height:auto;max-height:none;resize:none;border:0;padding:13px 15px;background:transparent;white-space:pre;overflow:hidden}
+.empty{padding:28px 18px;color:var(--muted);font:12px/1.6 ui-monospace,monospace}
+.status{background:var(--ink);color:#f4f2eb;font:9px ui-monospace,monospace;display:flex;align-items:center;padding:0 10px;gap:20px;flex-wrap:wrap}
+.bad{color:#ffb39f}
+.note{color:var(--acid)}
+button.llm-send{background:#2f6f4f;color:#fff}
+button.llm-send:hover{background:#26583f}
+button.llm-send.running{background:var(--accent)}
+.card-actions{margin-left:auto;margin-right:8px;display:flex;gap:4px;align-items:center}
+.mini-button{padding:1px 6px;font:800 8px ui-monospace,monospace;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.mini-button:hover{background:#ece9de}
+.projection-picker{font:800 8px ui-monospace,monospace;border:1px solid var(--line);background:#fff;padding:2px 3px;cursor:pointer}
+.media-card .tag{background:#cfe6ff}
+.stress-run{height:40px;background:var(--accent);color:#fff;border:0;border-radius:4px;font-weight:900;letter-spacing:.04em;transition:all .15s;margin-top:8px}
+.stress-run:hover{background:#e04a2a;transform:translateY(-1px);box-shadow:0 2px 0 var(--ink)}
+.bench-panel{position:fixed;z-index:10;right:16px;top:76px;width:380px;max-height:78vh;overflow:auto;border:1px solid var(--ink);background:var(--panel);box-shadow:8px 8px 0 rgba(23,23,19,.15);font:11px ui-monospace,monospace;border-radius:4px}
+.bench-panel.hidden{display:none}
+.bench-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--acid);border-bottom:1px solid var(--ink);font-weight:900;letter-spacing:.06em}
+.bench-head button{font-size:18px;padding:0 8px;border:0;background:transparent}
+.bench-body{padding:14px;display:grid;gap:12px}
+.bench-row{display:grid;gap:5px}
+.bench-row label{font-size:9px;font-weight:900;letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+.bench-row select,.bench-row input{font:11px ui-monospace,monospace;border:1px solid var(--line);padding:8px;background:#fff;border-radius:3px}
+.bench-run{height:40px;background:var(--ink);color:#fff;border:0;border-radius:4px;font-weight:900;letter-spacing:.04em;transition:all .15s}
+.bench-run:hover{background:#000;transform:translateY(-1px);box-shadow:0 2px 0 var(--accent)}
+.bench-run:disabled{opacity:.55;transform:none;box-shadow:none}
+.bench-out{margin:0;white-space:pre-wrap;border:1px solid var(--line);background:var(--bg);padding:10px;line-height:1.6;max-height:320px;overflow:auto;border-radius:3px;font-size:11px}
+/* Responsive: on small screens, panes stack vertically, toggles still work */
+@media(max-width:900px){
+  .hint,.control-label{display:none}
+  .panes{grid-template-columns:1fr !important}
+  .pane{border-right:0;border-bottom:1px solid var(--ink)}
+  .top{height:auto;min-height:64px}
+}
+</style></head>
+<body>
+	<main class="app">
+		<header class="top">
+			<div class="brand">SingleText / ChatML</div>
+			<div class="hint" id="backendName"></div>
+			<div class="controls"><span class="control-label">Sync backend</span>
+				<div class="switch"><button data-backend="message" class="active" type="button">MessageStore</button><button
+						data-backend="piece" type="button">PieceTable</button><button data-backend="slot"
+						type="button">SyncPump</button></div>
+				<div class="layouts" id="panelToggles"><button data-panel="source" class="active" type="button">Text</button><button
+						data-panel="messages" class="active" type="button">Messages</button><button data-panel="blocks" class="active"
+						type="button">Files</button><button data-panel="explorer" class="active" type="button">Explorer</button></div>
+				<button id="llmModels" type="button" title="Discover and select an LLM provider">MODELS</button><button
+					id="llmSend" type="button" class="llm-send" title="Send this chat to the selected provider">SEND LLM</button><button
+					id="kvImagine" type="button" title="Pretend the current text is fully KV-cached, as if the model had just replied">IMAGINE KV CACHED</button><button
+					id="checkFiles" type="button" title="Check linked files for external changes">FILES</button><button
+					id="benchButton" type="button">BENCH</button><button id="reset" class="reset" type="button">RESET</button>
+				</div>
+		</header>
+		<section class="panes" id="panes">
+			<section class="pane source-pane" data-panel="source">
+				<header class="head"><span><em>01</em> Editable ChatML</span><span id="sourceInfo"></span></header>
+				<div class="source-wrap" id="sourceWrap">
+					<pre class="source kv-underlay" id="kvUnderlay" aria-hidden="true"></pre><textarea
+						id="source" class="source" spellcheck="false" wrap="off" aria-label="Editable ChatML source"></textarea>
+				</div>
+			</section>
+			<section class="pane messages" data-panel="messages">
+				<header class="head"><span><em>02</em> Editable messages</span><span id="messageInfo"></span></header>
+				<div class="list" id="messages"></div>
+			</section>
+			<section class="pane blocks" data-panel="blocks">
+				<header class="head"><span><em>03</em> Editable blocks</span><span id="blockInfo"></span></header>
+				<div class="list" id="blocks"></div>
+			</section>
+			<section class="pane explorer" data-panel="explorer">
+				<header class="head"><span><em>04</em> Explorer</span><span id="explorerInfo">target: none — click a
+						message</span></header>
+				<div class="explorer-toolbar"><button id="chooseFolderBtn" type="button">CHOOSE FOLDER</button><button
+						id="reconnectFolderBtn" type="button" class="reconnect-btn hidden">RECONNECT FOLDER</button><button
+						id="clearMsgBtn" type="button">CLEAR MSG</button><button id="syncAllBtn" type="button">SAVE
+						ALL</button><span class="explorer-mode-hint">click mode cell: full→sig→none</span></div>
+				<div class="list" id="explorerList">
+					<div id="explorerTreeContainer" class="tree-container">
+						<ul id="explorerTreeRoot" class="tree-list"></ul>
+					</div>
+					<div id="linkedFilesSection" class="linked-files-section hidden">
+						<div class="linked-files-head">LINKED FILES</div>
+						<ul id="linkedFilesList" class="tree-list"></ul>
+					</div>
+				</div>
+			</section>
+		</section>
+		<footer class="status"><span id="status"></span><span id="kvStatus" class="kv-legend"></span><span>ChatML messages · Markdown code blocks · toggle panels ·
+				unified parser</span></footer>
+	</main>
+	<aside class="bench-panel hidden" id="benchPanel" aria-label="System benchmark">
+		<header class="bench-head"><span>System benchmark — all backends</span><button id="benchClose" type="button"
+				aria-label="Close">×</button></header>
+		<div class="bench-body">
+			<div class="bench-row"><label for="benchCase">Workload</label><select id="benchCase">
+					<option value="stream">ChatML stream into code block</option>
+					<option value="mount">ChatML parse and card mount</option>
+					<option value="structural">Structural message typing</option>
+				</select></div>
+			<div class="bench-row"><label for="benchSize">Size / message count</label><input id="benchSize" type="number"
+					min="1" value="40"></div>
+			<div class="bench-row"><label for="benchBatch">Chars or messages per frame</label><input id="benchBatch"
+					type="number" min="1" value="20"></div><button class="bench-run" id="benchRun" type="button">▶ RUN SYSTEM
+				BENCHMARK (ALL)</button>
+			<button class="stress-run" id="stressButton" type="button">▶ STRESS TEST (FULL-11 SCALE=1)</button>
+			<pre class="bench-out" id="benchOut">Runs MessageStore, PieceTable, and SyncPump through the active parser and real card renderer.
+	  Toggle TEXT / MESSAGES / BLOCKS to show/hide panels. Active state is indicated by button color.
+	  Full benchmark validates exact text + message/block topology after every edit.
+	  </pre>
+		</div>
+	</aside>
+<script src="src/digest.js"></script><script src="src/reference-utils.js"></script><script
+	src="src/image-reference-parser.js"></script><script src="src/audio-reference-parser.js"></script><script
+	src="src/path-reference-parser.js"></script><script src="src/piece-backend.js"></script><script
+	src="src/slot-backend.js"></script><script src="src/chatml-parser.js"></script><script src="src/chat-document.js"></script><script src="src/file-blocks.js"></script><script src="src/signature-extractor.js"></script><script src="src/originals-store.js"></script><script
+	src="src/projections.js"></script><script src="src/file-registry.js"></script><script
+	src="src/projection-manager.js"></script><script src="src/llm-provider.js"></script><script src="src/kv-cache-tracker.js"></script><script src="src/fs-adapter.js"></script><script src="src/explorer-engine.js"></script><script src="src/explorer-ui.js"></script><script src="src/media-parser.js"></script><script src="src/media-renderer.js"></script><script src="src/stress_scenario_inline.js"></script><script src="src/app.js"></script>
+</body></html>

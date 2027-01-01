@@ -1,0 +1,952 @@
+use singletext_core::app::{EditOrigin, LayoutMode, SingleTextApp};
+use singletext_core::backend::BackendKind;
+use rfd;
+use eframe::egui::{
+    self, Align, Align2, Color32, CursorIcon, FontId, Layout, Pos2, Sense, Stroke, Vec2,
+};
+use std::time::{Duration, Instant};
+
+pub fn draw_app(app: &mut SingleTextApp, ctx: &egui::Context) {
+    draw_topbar(app, ctx);
+    draw_statusbar(app, ctx);
+    draw_workspace(app, ctx);
+    draw_toast(app, ctx);
+    draw_bench_panel(app, ctx);
+}
+
+fn draw_topbar(app: &mut SingleTextApp, ctx: &egui::Context) {
+    egui::TopBottomPanel::top("topbar")
+        .exact_height(66.0_f32)
+        .frame(
+            egui::Frame::none()
+                .fill(Color32::from_rgb(0xfb, 0xfa, 0xf5))
+                .stroke(Stroke::new(1.0_f32, Color32::from_rgb(0x17, 0x17, 0x13))),
+        )
+        .show(ctx, |ui| {
+            ui.horizontal_centered(|ui| {
+                // Brand section
+                let (brand_rect, _resp) =
+                    ui.allocate_exact_size(Vec2::new(265.0, 66.0), Sense::hover());
+                let painter = ui.painter();
+
+                // Brand mark 24x32 box
+                let mark_rect = egui::Rect::from_min_size(
+                    brand_rect.left_center() + Vec2::new(22.0, -16.0),
+                    Vec2::new(24.0, 32.0),
+                );
+                painter.rect_filled(mark_rect, 0.0, Color32::from_rgb(0xd9, 0xf4, 0x4a));
+                painter.rect_stroke(
+                    mark_rect,
+                    0.0,
+                    Stroke::new(2.0_f32, Color32::from_rgb(0x17, 0x17, 0x13)),
+                );
+
+                // Animated scan line in mark
+                let time = ctx.input(|i| i.time);
+                let scan_y = mark_rect.top() + 7.0 + 16.0 * ((time * 2.2).sin() * 0.5 + 0.5) as f32;
+                painter.line_segment(
+                    [
+                        Pos2::new(mark_rect.left() + 3.0, scan_y),
+                        Pos2::new(mark_rect.right() - 3.0, scan_y),
+                    ],
+                    Stroke::new(2.0_f32, Color32::from_rgb(0x17, 0x17, 0x13)),
+                );
+                ctx.request_repaint_after(Duration::from_millis(33));
+
+                // Brand name & subtitle
+                painter.text(
+                    mark_rect.right_top() + Vec2::new(13.0, 2.0),
+                    Align2::LEFT_TOP,
+                    "SingleText",
+                    FontId::proportional(18.0),
+                    Color32::from_rgb(0x17, 0x17, 0x13),
+                );
+                painter.text(
+                    mark_rect.right_top() + Vec2::new(13.0, 21.0),
+                    Align2::LEFT_TOP,
+                    "one buffer / many views",
+                    FontId::monospace(9.0),
+                    Color32::from_rgb(0x77, 0x77, 0x6d),
+                );
+
+                // Right border of brand area
+                painter.line_segment(
+                    [brand_rect.right_top(), brand_rect.right_bottom()],
+                    Stroke::new(1.0_f32, Color32::from_rgb(0x17, 0x17, 0x13)),
+                );
+
+                // Top actions right-to-left
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.add_space(16.0);
+
+                    // New block primary button
+                    let new_block_btn = ui.add(
+                        egui::Button::new(
+                            egui::RichText::new("+ NEW BLOCK")
+                                .monospace()
+                                .strong()
+                                .size(11.0)
+                                .color(Color32::WHITE),
+                        )
+                        .fill(Color32::from_rgb(0x17, 0x17, 0x13))
+                        .min_size(Vec2::new(110.0, 36.0)),
+                    );
+                    if new_block_btn.clicked() {
+                        app.append_block();
+                    }
+
+                    ui.add_space(8.0);
+
+                    // Reset button
+                    let reset_btn = ui.add(
+                        egui::Button::new(
+                            egui::RichText::new("RESET")
+                                .monospace()
+                                .strong()
+                                .size(11.0)
+                                .color(Color32::from_rgb(0x17, 0x17, 0x13)),
+                        )
+                        .fill(Color32::TRANSPARENT)
+                        .min_size(Vec2::new(64.0, 36.0)),
+                    );
+                    if reset_btn.clicked() {
+                        app.reset_document();
+                    }
+
+                    ui.add_space(4.0);
+
+                    // Open / Save File buttons
+                    let save_btn = ui.add(
+                        egui::Button::new(
+                            egui::RichText::new("SAVE AS")
+                                .monospace()
+                                .strong()
+                                .size(11.0)
+                                .color(Color32::from_rgb(0x17, 0x17, 0x13)),
+                        )
+                        .fill(Color32::TRANSPARENT)
+                        .min_size(Vec2::new(68.0, 36.0)),
+                    );
+                    if save_btn.clicked() {
+                        if let Some(path) = rfd::FileDialog::new().add_filter("Markdown", &["md", "txt"]).set_file_name("document.md").save_file() {
+                            app.save_to_file(&path);
+                        }
+                    }
+
+                    let open_btn = ui.add(
+                        egui::Button::new(
+                            egui::RichText::new("OPEN")
+                                .monospace()
+                                .strong()
+                                .size(11.0)
+                                .color(Color32::from_rgb(0x17, 0x17, 0x13)),
+                        )
+                        .fill(Color32::TRANSPARENT)
+                        .min_size(Vec2::new(56.0, 36.0)),
+                    );
+                    if open_btn.clicked() {
+                        if let Some(path) = rfd::FileDialog::new().add_filter("Markdown", &["md", "txt"]).pick_file() {
+                            app.open_file(&path);
+                        }
+                    }
+
+                    ui.add_space(8.0);
+                    // Layout switcher
+                    draw_layout_switcher(app, ui);
+
+                    ui.add_space(8.0);
+                    // Benchmark button
+                    draw_bench_button(app, ui);
+
+                    ui.add_space(8.0);
+                    // Backend toggle
+                    draw_backend_toggle(app, ui);
+
+                    ui.add_space(8.0);
+                    // Sync State widget
+                    draw_sync_state(app, ui);
+                });
+            });
+        });
+}
+
+fn draw_sync_state(app: &mut SingleTextApp, ui: &mut egui::Ui) {
+    let (rect, _resp) = ui.allocate_exact_size(Vec2::new(140.0, 66.0), Sense::hover());
+    let painter = ui.painter();
+
+    // Left border line
+    painter.line_segment(
+        [rect.left_top(), rect.left_bottom()],
+        Stroke::new(1.0_f32, Color32::from_rgb(0xd9, 0xd6, 0xca)),
+    );
+
+    let dot_center = rect.left_center() + Vec2::new(24.0, 0.0);
+    if app.structure_pending {
+        let time = ui.ctx().input(|i| i.time);
+        let pulse = ((time * 5.0).sin() * 0.5 + 0.5) as f32;
+        painter.circle_filled(
+            dot_center,
+            7.0 + pulse * 4.0,
+            Color32::from_rgba_premultiplied(0xff, 0x5b, 0x35, 80),
+        );
+        painter.circle_filled(dot_center, 4.0, Color32::from_rgb(0xff, 0x5b, 0x35));
+        painter.text(
+            dot_center + Vec2::new(14.0, 0.0),
+            Align2::LEFT_CENTER,
+            "STRUCTURE PENDING",
+            FontId::monospace(10.0),
+            Color32::from_rgb(0xff, 0x5b, 0x35),
+        );
+    } else {
+        painter.circle_filled(dot_center, 4.0, Color32::from_rgb(0x2c, 0xab, 0x63));
+        painter.text(
+            dot_center + Vec2::new(14.0, 0.0),
+            Align2::LEFT_CENTER,
+            "DIRECT SYNC",
+            FontId::monospace(10.0),
+            Color32::from_rgb(0x17, 0x17, 0x13),
+        );
+    }
+}
+
+fn draw_backend_toggle(app: &mut SingleTextApp, ui: &mut egui::Ui) {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+
+        ui.label(
+            egui::RichText::new("SYNC")
+                .monospace()
+                .strong()
+                .size(8.0)
+                .color(Color32::from_rgb(0x77, 0x77, 0x6d)),
+        );
+        ui.add_space(4.0);
+
+        let piece_color = if app.backend_kind == BackendKind::PieceTable {
+            Color32::from_rgb(0xf4, 0xf2, 0xeb)
+        } else {
+            Color32::from_rgb(0x77, 0x77, 0x6d)
+        };
+        let btn_piece = ui.add(
+            egui::Button::new(
+                egui::RichText::new("Piece")
+                    .monospace()
+                    .strong()
+                    .size(9.0)
+                    .color(piece_color),
+            )
+            .fill(if app.backend_kind == BackendKind::PieceTable {
+                Color32::from_rgb(0x17, 0x17, 0x13)
+            } else {
+                Color32::TRANSPARENT
+            })
+            .min_size(egui::Vec2::new(46.0, 24.0)),
+        );
+        if btn_piece.clicked() && app.backend_kind != BackendKind::PieceTable {
+            app.switch_backend(BackendKind::PieceTable);
+        }
+
+        let slot_color = if app.backend_kind == BackendKind::SyncPump {
+            Color32::from_rgb(0xf4, 0xf2, 0xeb)
+        } else {
+            Color32::from_rgb(0x77, 0x77, 0x6d)
+        };
+        let btn_slot = ui.add(
+            egui::Button::new(
+                egui::RichText::new("Pump")
+                    .monospace()
+                    .strong()
+                    .size(9.0)
+                    .color(slot_color),
+            )
+            .fill(if app.backend_kind == BackendKind::SyncPump {
+                Color32::from_rgb(0x17, 0x17, 0x13)
+            } else {
+                Color32::TRANSPARENT
+            })
+            .min_size(egui::Vec2::new(46.0, 24.0)),
+        );
+        if btn_slot.clicked() && app.backend_kind != BackendKind::SyncPump {
+            app.switch_backend(BackendKind::SyncPump);
+        }
+    });
+}
+
+fn draw_layout_switcher(app: &mut SingleTextApp, ui: &mut egui::Ui) {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 2.0;
+
+        // Blocks only button
+        let btn_blocks = ui.add(
+            egui::Button::new(
+                egui::RichText::new("[]")
+                    .monospace()
+                    .strong()
+                    .size(11.0),
+            )
+            .fill(if app.layout_mode == LayoutMode::Blocks {
+                Color32::from_rgb(0xd9, 0xf4, 0x4a)
+            } else {
+                Color32::TRANSPARENT
+            })
+            .min_size(Vec2::new(42.0, 36.0)),
+        );
+        if btn_blocks.clicked() {
+            app.layout_mode = LayoutMode::Blocks;
+        }
+
+        // Split view button
+        let btn_split = ui.add(
+            egui::Button::new(
+                egui::RichText::new("[|]")
+                    .monospace()
+                    .strong()
+                    .size(11.0),
+            )
+            .fill(if app.layout_mode == LayoutMode::Split {
+                Color32::from_rgb(0xd9, 0xf4, 0x4a)
+            } else {
+                Color32::TRANSPARENT
+            })
+            .min_size(Vec2::new(42.0, 36.0)),
+        );
+        if btn_split.clicked() {
+            app.layout_mode = LayoutMode::Split;
+        }
+
+        // Source only button
+        let btn_source = ui.add(
+            egui::Button::new(
+                egui::RichText::new("[] ")
+                    .monospace()
+                    .strong()
+                    .size(11.0),
+            )
+            .fill(if app.layout_mode == LayoutMode::Source {
+                Color32::from_rgb(0xd9, 0xf4, 0x4a)
+            } else {
+                Color32::TRANSPARENT
+            })
+            .min_size(Vec2::new(42.0, 36.0)),
+        );
+        if btn_source.clicked() {
+            app.layout_mode = LayoutMode::Source;
+        }
+    });
+}
+
+fn draw_statusbar(app: &mut SingleTextApp, ctx: &egui::Context) {
+    egui::TopBottomPanel::bottom("statusbar")
+        .exact_height(30.0_f32)
+        .frame(
+            egui::Frame::none()
+                .fill(Color32::from_rgb(0x17, 0x17, 0x13))
+                .stroke(Stroke::new(1.0_f32, Color32::from_rgb(0x17, 0x17, 0x13))),
+        )
+        .show(ctx, |ui| {
+            ui.horizontal_centered(|ui| {
+                ui.add_space(11.0);
+                ui.label(
+                    egui::RichText::new(&app.buffer_status)
+                        .monospace()
+                        .strong()
+                        .size(9.0)
+                        .color(Color32::from_rgb(0xd9, 0xf4, 0x4a)),
+                );
+                draw_status_sep(ui);
+                ui.label(
+                    egui::RichText::new(format!("{} chars", app.doc_length()))
+                        .monospace()
+                        .strong()
+                        .size(9.0)
+                        .color(Color32::from_rgb(0xf4, 0xf2, 0xeb)),
+                );
+                draw_status_sep(ui);
+                ui.label(
+                    egui::RichText::new(format!("{} blocks", app.blocks.len()))
+                        .monospace()
+                        .strong()
+                        .size(9.0)
+                        .color(Color32::from_rgb(0xf4, 0xf2, 0xeb)),
+                );
+                draw_status_sep(ui);
+                ui.label(
+                    egui::RichText::new(format!("{} direct patches", app.direct_patches))
+                        .monospace()
+                        .strong()
+                        .size(9.0)
+                        .color(Color32::from_rgb(0xf4, 0xf2, 0xeb)),
+                );
+                if app.backend_kind == BackendKind::SyncPump {
+                    draw_status_sep(ui);
+                    let stats = app.stats();
+                    let drop_color = if stats.dropped > 0 {
+                        Color32::from_rgb(0xff, 0x5b, 0x35)
+                    } else {
+                        Color32::from_rgb(0x2c, 0xab, 0x63)
+                    };
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "ops {}/{}",
+                            stats.applied, stats.dropped
+                        ))
+                        .monospace()
+                        .strong()
+                        .size(9.0)
+                        .color(drop_color),
+                    );
+                }
+
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.add_space(11.0);
+                    ui.label(
+                        egui::RichText::new("structure debounce 500ms")
+                            .monospace()
+                            .strong()
+                            .size(9.0)
+                            .color(Color32::from_rgb(0xf4, 0xf2, 0xeb)),
+                    );
+                    draw_status_sep(ui);
+                    ui.label(
+                        egui::RichText::new(&app.save_status)
+                            .monospace()
+                            .strong()
+                            .size(9.0)
+                            .color(Color32::from_rgb(0xf4, 0xf2, 0xeb)),
+                    );
+                    draw_status_sep(ui);
+                    ui.label(
+                        egui::RichText::new(&app.cursor_status)
+                            .monospace()
+                            .strong()
+                            .size(9.0)
+                            .color(Color32::from_rgb(0xf4, 0xf2, 0xeb)),
+                    );
+                });
+            });
+        });
+}
+
+fn draw_status_sep(ui: &mut egui::Ui) {
+    ui.add_space(8.0);
+    let (rect, _resp) = ui.allocate_exact_size(Vec2::new(1.0, 16.0), Sense::hover());
+    ui.painter().line_segment(
+        [rect.center_top(), rect.center_bottom()],
+        Stroke::new(1.0_f32, Color32::from_rgb(0x3e, 0x3e, 0x38)),
+    );
+    ui.add_space(8.0);
+}
+
+fn draw_workspace(app: &mut SingleTextApp, ctx: &egui::Context) {
+    egui::CentralPanel::default()
+        .frame(egui::Frame::none().fill(Color32::from_rgb(0xf4, 0xf2, 0xeb)))
+        .show(ctx, |ui| {
+            match app.layout_mode {
+                LayoutMode::Source => {
+                    draw_source_pane(app, ui);
+                }
+                LayoutMode::Blocks => {
+                    draw_blocks_pane(app, ui);
+                }
+                LayoutMode::Split => {
+                    let pane_height = ui.available_height();
+                    let total_width = ui.available_width() - 7.0;
+                    let source_width = (total_width * (app.source_width_pct / 100.0))
+                        .clamp(180.0, total_width - 180.0);
+                    let blocks_width = (total_width - source_width).max(0.0);
+
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 0.0;
+
+                        ui.allocate_ui_with_layout(
+                            Vec2::new(source_width, pane_height),
+                            Layout::top_down(Align::Min),
+                            |ui| {
+                                draw_source_pane(app, ui);
+                            },
+                        );
+
+                        // Vertical draggable divider
+                        let (divider_rect, resp) = ui.allocate_exact_size(
+                            Vec2::new(7.0, pane_height),
+                            Sense::drag(),
+                        );
+                        let painter = ui.painter();
+
+                        let is_active = resp.hovered() || resp.dragged();
+                        painter.rect_filled(
+                            divider_rect,
+                            0.0,
+                            if is_active {
+                                Color32::from_rgb(0xd9, 0xf4, 0x4a)
+                            } else {
+                                Color32::from_rgb(0xeb, 0xe8, 0xdd)
+                            },
+                        );
+                        painter.line_segment(
+                            [divider_rect.left_top(), divider_rect.left_bottom()],
+                            Stroke::new(1.0_f32, Color32::from_rgb(0x17, 0x17, 0x13)),
+                        );
+                        painter.line_segment(
+                            [divider_rect.right_top(), divider_rect.right_bottom()],
+                            Stroke::new(1.0_f32, Color32::from_rgb(0x17, 0x17, 0x13)),
+                        );
+
+                        // 3px center grip bar
+                        let grip_rect = egui::Rect::from_center_size(
+                            divider_rect.center(),
+                            Vec2::new(3.0, 37.0),
+                        );
+                        painter.line_segment(
+                            [grip_rect.left_top(), grip_rect.right_top()],
+                            Stroke::new(1.0_f32, Color32::from_rgb(0x17, 0x17, 0x13)),
+                        );
+                        painter.line_segment(
+                            [grip_rect.left_bottom(), grip_rect.right_bottom()],
+                            Stroke::new(1.0_f32, Color32::from_rgb(0x17, 0x17, 0x13)),
+                        );
+
+                        if resp.hovered() || resp.dragged() {
+                            ui.ctx().set_cursor_icon(CursorIcon::ResizeHorizontal);
+                        }
+
+                        if resp.dragged() {
+                            let delta_pct = (resp.drag_delta().x / total_width) * 100.0;
+                            app.source_width_pct =
+                                (app.source_width_pct + delta_pct).clamp(25.0, 78.0);
+                            ui.ctx().request_repaint();
+                        }
+
+                        ui.allocate_ui_with_layout(
+                            Vec2::new(blocks_width, pane_height),
+                            Layout::top_down(Align::Min),
+                            |ui| {
+                                draw_blocks_pane(app, ui);
+                            },
+                        );
+                    });
+                }
+            }
+        });
+}
+
+fn draw_source_pane(app: &mut SingleTextApp, ui: &mut egui::Ui) {
+    egui::Frame::none()
+        .fill(Color32::from_rgb(0xfb, 0xfa, 0xf5))
+        .show(ui, |ui| {
+            // Pane heading
+            egui::Frame::none()
+                .inner_margin(egui::Margin::symmetric(15.0, 12.0))
+                .show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 8.0;
+                        ui.label(
+                            egui::RichText::new("01")
+                                .monospace()
+                                .strong()
+                                .size(10.0)
+                                .color(Color32::from_rgb(0xff, 0x5b, 0x35)),
+                        );
+                        ui.label(
+                            egui::RichText::new("SHARED SOURCE")
+                                .monospace()
+                                .strong()
+                                .size(10.0)
+                                .color(Color32::from_rgb(0x17, 0x17, 0x13)),
+                        );
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            ui.label(
+                                egui::RichText::new("Tab inserts one tab")
+                                    .size(9.0)
+                                    .color(Color32::from_rgb(0x77, 0x77, 0x6d)),
+                            );
+                        });
+                    });
+                });
+
+            // Separator
+            let (sep_rect, _) =
+                ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
+            ui.painter()
+                .rect_filled(sep_rect, 0.0, Color32::from_rgb(0xd9, 0xd6, 0xca));
+
+            let editor_rect = ui.available_rect_before_wrap();
+
+            egui::ScrollArea::both()
+                .id_salt("source_scroll")
+                .max_height(editor_rect.height())
+                .show(ui, |ui| {
+                    let mut text = app.source_text.clone();
+                    let response = ui.add_sized(
+                        Vec2::new(editor_rect.width(), editor_rect.height()),
+                        egui::TextEdit::multiline(&mut text)
+                            .font(FontId::monospace(14.0))
+                            .frame(false)
+                            .lock_focus(true)
+                            .margin(egui::Margin::symmetric(24.0, 20.0))
+                            .desired_width(f32::INFINITY),
+                    );
+
+                    if response.changed() {
+                        let (start, end, inserted) =
+                            SingleTextApp::fallback_diff(&app.source_text, &text);
+                        app.source_text = text;
+                        app.apply_transaction(start, end, &inserted, EditOrigin::Source, true);
+                    }
+
+                    if response.has_focus() {
+                        if let Some(state) = egui::TextEdit::load_state(ui.ctx(), response.id) {
+                            if let Some(range) = state.cursor.char_range() {
+                                let c_idx = range.primary.index;
+                                app.cursor_status = format!("source cursor {}", c_idx);
+                            }
+                        }
+                    }
+                });
+
+            // Syntax key overlay at bottom right
+            let painter = ui.painter();
+            let overlay_size = Vec2::new(175.0, 42.0);
+            if editor_rect.width() > overlay_size.x + 30.0
+                && editor_rect.height() > overlay_size.y + 30.0
+            {
+                let overlay_rect = egui::Rect::from_min_size(
+                    editor_rect.right_bottom() - overlay_size - Vec2::new(18.0, 16.0),
+                    overlay_size,
+                );
+                painter.rect_filled(
+                    overlay_rect,
+                    0.0,
+                    Color32::from_rgba_premultiplied(0xf4, 0xf2, 0xeb, 235),
+                );
+                painter.line_segment(
+                    [overlay_rect.left_top(), overlay_rect.left_bottom()],
+                    Stroke::new(2.0_f32, Color32::from_rgb(0xff, 0x5b, 0x35)),
+                );
+                painter.text(
+                    overlay_rect.left_top() + Vec2::new(9.0, 6.0),
+                    Align2::LEFT_TOP,
+                    "name on previous line\n``` opens / closes block",
+                    FontId::monospace(9.0),
+                    Color32::from_rgb(0x77, 0x77, 0x6d),
+                );
+            }
+        });
+}
+
+fn draw_blocks_pane(app: &mut SingleTextApp, ui: &mut egui::Ui) {
+    egui::Frame::none()
+        .fill(Color32::from_rgb(0xf4, 0xf2, 0xeb))
+        .show(ui, |ui| {
+            // Pane heading
+            egui::Frame::none()
+                .fill(Color32::from_rgb(0xfb, 0xfa, 0xf5))
+                .inner_margin(egui::Margin::symmetric(15.0, 12.0))
+                .show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 8.0;
+                        ui.label(
+                            egui::RichText::new("02")
+                                .monospace()
+                                .strong()
+                                .size(10.0)
+                                .color(Color32::from_rgb(0xff, 0x5b, 0x35)),
+                        );
+                        ui.label(
+                            egui::RichText::new("BLOCK PROJECTIONS")
+                                .monospace()
+                                .strong()
+                                .size(10.0)
+                                .color(Color32::from_rgb(0x17, 0x17, 0x13)),
+                        );
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            ui.label(
+                                egui::RichText::new(&app.scan_note)
+                                    .size(9.0)
+                                    .color(Color32::from_rgb(0x77, 0x77, 0x6d)),
+                            );
+                        });
+                    });
+                });
+
+            let (sep_rect, _) =
+                ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
+            ui.painter()
+                .rect_filled(sep_rect, 0.0, Color32::from_rgb(0xd9, 0xd6, 0xca));
+
+            egui::ScrollArea::vertical()
+                .id_salt("blocks_scroll")
+                .max_height(ui.available_height())
+                .show(ui, |ui| {
+                    if app.blocks.is_empty() {
+                        ui.add_space(ui.available_height() * 0.3);
+                        ui.vertical_centered(|ui| {
+                            ui.label(
+                                egui::RichText::new("No blocks yet")
+                                    .strong()
+                                    .size(23.0)
+                                    .color(Color32::from_rgb(0x17, 0x17, 0x13)),
+                            );
+                            ui.add_space(8.0);
+                            ui.label(
+                                egui::RichText::new("Add a fenced block to the source. A focused editor will appear here automatically.")
+                                    .monospace()
+                                    .size(10.0)
+                                    .color(Color32::from_rgb(0x77, 0x77, 0x6d)),
+                            );
+                        });
+                    } else {
+                        for (index, block) in app.blocks.clone().iter().enumerate() {
+                            let block_id = block.id.clone();
+                            let is_stale = !block.mapping_valid;
+
+                            let bg_color = if is_stale {
+                                Color32::from_rgb(0xff, 0xf0, 0xea)
+                            } else {
+                                Color32::from_rgb(0xf4, 0xf2, 0xeb)
+                            };
+
+                            egui::Frame::none()
+                                .fill(bg_color)
+                                .show(ui, |ui| {
+                                    // Block heading
+                                    egui::Frame::none()
+                                        .inner_margin(egui::Margin::symmetric(12.0, 10.0))
+                                        .show(ui, |ui| {
+                                            ui.horizontal(|ui| {
+                                                ui.label(
+                                                    egui::RichText::new(format!("{:02}", index + 1))
+                                                        .monospace()
+                                                        .strong()
+                                                        .size(9.0)
+                                                        .color(Color32::from_rgb(0xff, 0x5b, 0x35)),
+                                                );
+                                                ui.add_space(8.0);
+                                                if block.unnamed {
+                                                    ui.label(
+                                                        egui::RichText::new(&block.name)
+                                                            .italics()
+                                                            .strong()
+                                                            .size(12.0)
+                                                            .color(Color32::from_rgb(0x77, 0x77, 0x6d)),
+                                                    );
+                                                } else {
+                                                    ui.label(
+                                                        egui::RichText::new(&block.name)
+                                                            .strong()
+                                                            .size(12.0)
+                                                            .color(Color32::from_rgb(0x17, 0x17, 0x13)),
+                                                    );
+                                                }
+                                                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                                    let range_str = if block.mapping_valid {
+                                                        let b_start = block.body_start;
+                                                        let b_end = block.body_end;
+                                                        format!("{}:{}", b_start, b_end)
+                                                    } else {
+                                                        "mapping pending".to_string()
+                                                    };
+                                                    let range_color = if is_stale {
+                                                        Color32::from_rgb(0xff, 0x5b, 0x35)
+                                                    } else {
+                                                        Color32::from_rgb(0x77, 0x77, 0x6d)
+                                                    };
+                                                    ui.label(
+                                                        egui::RichText::new(range_str)
+                                                            .monospace()
+                                                            .strong()
+                                                            .size(8.0)
+                                                            .color(range_color),
+                                                    );
+                                                });
+                                            });
+                                        });
+
+                                    let (head_sep_rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
+                                    ui.painter().rect_filled(head_sep_rect, 0.0, Color32::from_rgb(0xd9, 0xd6, 0xca));
+
+                                    // Block TextEdit
+                                    let mut text = app.block_texts.get(&block_id).cloned().unwrap_or_default();
+                                    let response = ui.add_sized(
+                                        Vec2::new(ui.available_width(), 160.0),
+                                        egui::TextEdit::multiline(&mut text)
+                                            .font(FontId::monospace(13.0))
+                                            .frame(false)
+                                            .lock_focus(true)
+                                            .margin(egui::Margin::symmetric(20.0, 16.0)),
+                                    );
+
+                                    if response.changed() && block.mapping_valid {
+                                        let (start, end, inserted) = SingleTextApp::fallback_diff(
+                                            app.block_texts.get(&block_id).unwrap_or(&String::new()),
+                                            &text,
+                                        );
+                                        app.block_texts.insert(block_id.clone(), text);
+                                        let b_start = block.body_start;
+                                        app.apply_transaction(
+                                            b_start + start,
+                                            b_start + end,
+                                            &inserted,
+                                            EditOrigin::Block(block_id.clone()),
+                                            true,
+                                        );
+                                    } else if !block.mapping_valid && response.changed() {
+                                        app.show_toast("That mapping is rebuilding after a fence edit");
+                                        app.schedule_structure_scan(Duration::from_millis(0));
+                                    }
+
+                                    if response.has_focus() {
+                                        if let Some(state) = egui::TextEdit::load_state(ui.ctx(), response.id) {
+                                            if let Some(range) = state.cursor.char_range() {
+                                                let c_idx = range.primary.index;
+                                                app.cursor_status = format!("block cursor {}", c_idx);
+                                            }
+                                        }
+                                    }
+
+                                    if app.focus_target_id.as_ref() == Some(&block_id) {
+                                        response.request_focus();
+                                        app.focus_target_id = None;
+                                    }
+                                });
+
+                            let (bot_sep_rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
+                            ui.painter().rect_filled(bot_sep_rect, 0.0, Color32::from_rgb(0x17, 0x17, 0x13));
+                        }
+                    }
+                });
+        });
+}
+
+fn draw_toast(app: &mut SingleTextApp, ctx: &egui::Context) {
+    if let Some((msg, expiry)) = app.toast.clone() {
+        if Instant::now() >= expiry {
+            app.toast = None;
+            return;
+        }
+
+        egui::Area::new(egui::Id::new("toast_overlay"))
+            .anchor(Align2::CENTER_BOTTOM, Vec2::new(0.0, -46.0))
+            .show(ctx, |ui| {
+                egui::Frame::none()
+                    .fill(Color32::from_rgb(0x17, 0x17, 0x13))
+                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(0xd9, 0xf4, 0x4a)))
+                    .inner_margin(egui::Margin::symmetric(14.0, 10.0))
+                    .show(ui, |ui| {
+                        ui.label(
+                            egui::RichText::new(msg)
+                                .monospace()
+                                .strong()
+                                .size(10.0)
+                                .color(Color32::WHITE),
+                        );
+                    });
+            });
+        ctx.request_repaint_after(Duration::from_millis(100));
+    }
+}
+
+fn draw_bench_button(app: &mut SingleTextApp, ui: &mut egui::Ui) {
+    ui.horizontal(|ui| {
+        let btn = ui.add(
+            egui::Button::new(
+                egui::RichText::new("Bench")
+                    .monospace()
+                    .strong()
+                    .size(10.0)
+                    .color(if app.bench_panel_open {
+                        Color32::from_rgb(0x17, 0x17, 0x13)
+                    } else {
+                        Color32::from_rgb(0x17, 0x17, 0x13)
+                    }),
+            )
+            .fill(if app.bench_panel_open {
+                Color32::from_rgb(0xd9, 0xf4, 0x4a)
+            } else {
+                Color32::TRANSPARENT
+            })
+            .min_size(egui::Vec2::new(52.0, 28.0)),
+        );
+        if btn.clicked() {
+            app.bench_panel_open = !app.bench_panel_open;
+        }
+    });
+}
+
+fn draw_bench_panel(app: &mut SingleTextApp, ctx: &egui::Context) {
+    if !app.bench_panel_open {
+        return;
+    }
+    let mut open = app.bench_panel_open;
+    egui::Window::new("Benchmark Panel")
+        .open(&mut open)
+        .resizable(true)
+        .default_width(360.0)
+        .show(ctx, |ui| {
+            egui::Frame::none()
+                .fill(Color32::from_rgb(0xfb, 0xfa, 0xf5))
+                .inner_margin(egui::Margin::same(12.0))
+                .show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label(egui::RichText::new("Scenario:").strong().size(11.0));
+                        egui::ComboBox::from_id_salt("bench_scenario")
+                            .selected_text(match app.bench_scenario.as_str() {
+                                "typing" => "User typing burst",
+                                "llm1" => "Single LLM stream",
+                                "llm5" => "5 LLMs concurrent",
+                                "firehose" => "Firehose (backpressure)",
+                                "swap" => "Swap mid-stream",
+                                _ => &app.bench_scenario,
+                            })
+                            .show_ui(ui, |ui| {
+                                ui.selectable_value(&mut app.bench_scenario, "typing".to_string(), "User typing burst");
+                                ui.selectable_value(&mut app.bench_scenario, "llm1".to_string(), "Single LLM stream");
+                                ui.selectable_value(&mut app.bench_scenario, "llm5".to_string(), "5 LLMs concurrent");
+                                ui.selectable_value(&mut app.bench_scenario, "firehose".to_string(), "Firehose (backpressure)");
+                                ui.selectable_value(&mut app.bench_scenario, "swap".to_string(), "Swap mid-stream");
+                            });
+                    });
+                    ui.add_space(6.0);
+                    ui.horizontal(|ui| {
+                        ui.label(egui::RichText::new("Tokens:").strong().size(11.0));
+                        ui.add(egui::DragValue::new(&mut app.bench_tokens).speed(100.0).range(100..=50000));
+                    });
+                    ui.add_space(10.0);
+
+                    // Quick-run buttons
+                    ui.horizontal(|ui| {
+                        if ui.add(egui::Button::new("Run LLMx5").min_size(egui::Vec2::new(70.0, 28.0))).clicked() {
+                            app.run_visual_benchmark("llm5", app.bench_tokens);
+                        }
+                        if ui.add(egui::Button::new("Run Firehose").min_size(egui::Vec2::new(90.0, 28.0))).clicked() {
+                            app.run_visual_benchmark("firehose", app.bench_tokens);
+                        }
+                        if ui.add(egui::Button::new(egui::RichText::new("Run Selected").color(Color32::WHITE)).fill(Color32::from_rgb(0x17, 0x17, 0x13)).min_size(egui::Vec2::new(100.0, 28.0))).clicked() {
+                            let sc = app.bench_scenario.clone();
+                            let tc = app.bench_tokens;
+                            app.run_visual_benchmark(&sc, tc);
+                        }
+                    });
+                    ui.add_space(10.0);
+                    ui.separator();
+                    ui.add_space(6.0);
+
+                    // Status
+                    ui.label(
+                        egui::RichText::new(&app.bench_status)
+                            .monospace().strong().size(10.0)
+                            .color(Color32::from_rgb(0x77, 0x77, 0x6d)),
+                    );
+                    ui.add_space(4.0);
+
+                    egui::ScrollArea::both().max_height(260.0).show(ui, |ui| {
+                        ui.label(
+                            egui::RichText::new(&app.bench_output)
+                                .monospace().size(10.0)
+                                .color(Color32::from_rgb(0x17, 0x17, 0x13)),
+                        );
+                    });
+                });
+        });
+    app.bench_panel_open = open;
+}

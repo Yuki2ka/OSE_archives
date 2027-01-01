@@ -1,0 +1,179 @@
+
+
+improve show and save statistics speed data
+
+current context vs current speed tok/s (average last e.g. 50 tokens)
+
+at the context size of 500,1000,1500... you save data points, so we can make a plot
+
+same for context vs letters/s
+
+also save average letters/tok
+
+your task is to think what is best way to do average (last N tokens or EMA or something else that represent average from last data point 500, 1000...)
+best way to save, format. 
+Think about keep other parameters like % of GPU offload, reasoning enabled, quant of model
+
+
+
+
+Z:\eds\rust_llamacpp75_clean
+already has some attempts but not very developed
+look is it has any useful findings
+
+
+💡 Answer · 1.2 KB · 850 B/s · 42 tok · 18.3 tok/s
+
+
+i want use case:
+LLm generate long answer, then i open plot and see plot with multiple points
+
+LLM generate new answer - it update data - and i got more precise plot or with different condition (offload) colored curves
+
+
+
+
+
+
+
+
+
+
+LM Studio's native REST API (/api/v0/chat/completions or /api/v1/chat) returns a stats block in the final response:
+
+{
+  "usage": {
+    "prompt_tokens": 24,
+    "completion_tokens": 53,
+    "total_tokens": 77
+  },
+  "stats": {
+    "tokens_per_second": 51.43,
+    "time_to_first_token": 0.111,
+    "generation_time": 0.954
+  }
+}
+
+
+
+
+==============
+
+
+
+The use case is clear: **incremental data collection during normal use, with live-updating multi-curve plots grouped by condition**. Here's the concrete design:
+
+## Data format extension
+
+Current `speed_points` stores only `[ctx, speed]`. Extend each point to include the condition metadata **as a structured object**, not parallel arrays:
+
+```toml
+[[speed_points]]
+ctx = 500
+speed = 42.3
+chars_per_tok = 4.96
+ts = 1753776000
+n_predict = 256
+temp = 0.7
+top_k = 20
+top_p = 0.95
+repeat_penalty = 1.0
+kv_cache_type = "f16"
+flash_attn = true
+reasoning = false
+
+[speed_points."500".meta]
+gpu_offload = 100
+quant = "Q4_K_M"
+model = "Qwen3.5-0.8B"
+provider = "llama_cpp"
+```
+
+Actually, that's overcomplicated. **Simpler**: keep the flat array, add optional fields:
+
+```toml
+[[speed_points]]
+ctx = 500
+speed = 42.3
+chars_per_tok = 4.96
+ts = 1753776000
+gpu_offload = 100
+reasoning = false
+quant = "Q4_K_M"
+model = "Qwen3.5-0.8B"
+provider = "llama_cpp"
+```
+
+Missing fields = `null` / omitted. The plotter ignores them for grouping. This is backward-compatible: old `[ctx, speed]` tuples still parse (missing fields are `null`).
+
+## Plotter: `plot_speed_benchmark.py`
+
+New script that replaces/extends `plot_speed_vs_ctx.py`:
+
+```python
+"""
+Plot decode speed vs context length from companion TOML speed_points.
+
+Reads all *.gguf.toml in CWD (or specified paths), extracts points with
+optional condition metadata, and produces:
+  - One subplot per metric (tok/s, chars/s)
+  - Curves colored by condition (gpu_offload, quant, reasoning)
+  - Auto-regenerated on file change (--watch)
+
+Usage:
+    python plot_speed_benchmark.py                          # all models in CWD
+    python plot_speed_benchmark.py model.gguf.toml          # single model
+    python plot_speed_benchmark.py --group-by offload       # color curves by offload %
+    python plot_speed_benchmark.py --group-by quant         # color curves by quant
+    python plot_speed_benchmark.py --watch                  # re-read on file change
+    python plot_speed_benchmark.py --save speed.png         # save instead of show
+"""
+
+# Reads both old-format [ctx, speed] tuples and new-format objects.
+# Old tuples: ctx=arr[0], speed=arr[1], everything else None.
+# New objects: ctx, speed, plus optional gpu_offload, reasoning, quant, etc.
+
+# Grouping:
+#   --group-by offload   -> one curve per unique gpu_offload value
+#   --group-by quant     -> one curve per unique quant value
+#   --group-by reasoning -> two curves: reasoning=true vs false
+#   --group-by model     -> one curve per model file (default when multiple models)
+```
+
+## GUI integration (Rust)
+
+Add two buttons to the toolbar:
+
+1. **"📊 Plot Speed"** — spawns `plot_speed_benchmark.py` pointing at the current model's companion TOML. Uses `std::process::Command` to launch Python in the background. No blocking.
+
+2. **"📈 Live Plot"** — starts a background thread that watches the companion TOML for changes (poll `mtime` every 2s) and regenerates the plot automatically. Stops when the window closes or the button is pressed again (toggle).
+
+The Rust side already has `record_speed_point()` firing after every generation turn, so **no changes to the inference path are needed**. The data is already being collected; only the visualization trigger is missing.
+
+## Workflow
+
+```
+1. User runs LLM with ctx=2048, offload=100%, quant=Q4_K_M
+   -> speed_points gets [2048, 38.2], [2048, 39.1], ... appended
+
+2. User clicks "Plot Speed"
+   -> plot_speed_benchmark.py reads all *.gguf.toml in _models/
+   -> shows one window: tok/s vs ctx, curves colored by offload %
+
+3. User changes offload to 50%, runs LLM again
+   -> new points have gpu_offload=50
+   -> clicks "Plot Speed" again
+   -> same window, now two curves: 100% (green) and 50% (orange)
+
+4. User clicks "Live Plot" instead
+   -> plot regenerates automatically every time a new point is recorded
+   -> curves grow in real time during long generations
+```
+
+## What to build first
+
+1. **`plot_speed_benchmark.py`** — standalone, reads existing TOML files, produces the grouped plot. Test it against the current `speed_points` data.
+2. **Toolbar button in `llama_agent.rs`** — one `Command::new("python", ...)` spawn, no blocking.
+3. **Extend `record_speed_point()`** to include `gpu_offload`, `reasoning`, `quant` in the saved tuple. This is a 5-line change in `llama_wrapper.rs`.
+
+

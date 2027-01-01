@@ -1,0 +1,39 @@
+[package]
+name = "gpui_text_editor_console"
+version = "0.1.0"
+edition = "2021"
+
+# This is intentionally a separate workspace, not a member of the GUI
+# workspace. Its Cargo.lock therefore contains no GPUI or Zed dependency.
+[workspace]
+members = ["."]
+
+define = { "CARGO_TARGET_DIR" = "../../target" }
+
+[features]
+default = []
+server = []
+
+[[bin]]
+name = "gpui_text_editor"
+path = "../src/main.rs"
+
+[dependencies]
+flate2 = { version = "1.0", default-features = false, features = ["miniz_oxide"] }
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "gzip", "json", "rustls-tls"] }
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+toml = "0.8"
+toml_edit = "0.22"
+anyhow = "1.0"
+llama-cpp-4 = { version = "0.4", features = ["cuda"] }
+llama-cpp-sys-4 = { version = "0.4", default-features = false, features = ["cuda", "dynamic-link", "openmp", "mtmd"] }
+tar = "0.4"
+csv = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

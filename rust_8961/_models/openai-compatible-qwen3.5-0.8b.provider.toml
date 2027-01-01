@@ -1,0 +1,11 @@
+[speed_stats]
+samples = 1
+ema_tok_s = 71.150
+ema_chars_s = 284.040
+ema_chars_per_token = 3.992
+last_tok_s = 71.150
+last_chars_s = 284.040
+last_chars_per_token = 3.992
+last_update_unix_ms = 1785814076915
+provider = "openai-compatible"
+model = "qwen3.5-0.8b"

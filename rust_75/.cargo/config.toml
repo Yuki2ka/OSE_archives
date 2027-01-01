@@ -1,0 +1,6 @@
+[env]
+# In-repo llama.cpp prebuilt folder. This keeps llama-cpp-sys from compiling
+# llama.cpp/CUDA when the optional `llama-cpp` feature is enabled and prebuilt
+# libraries are present.
+VENDOR = { value = "vendor/llama_cuda", relative = true }
+LLAMA_PREBUILT_DIR = { value = "vendor/llama_cuda", relative = true }

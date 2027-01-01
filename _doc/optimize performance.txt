@@ -1,0 +1,2 @@
+optimize performance. if only single panel visible e.g. onlychatML or only messages
+then enqueue or debounce edits or think how better, to minimize rebuilding. because i think it is possible to combine some edits and increase performance

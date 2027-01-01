@@ -1,0 +1,9 @@
+
+unzip
+
+you task is implement explorer view in py_m2w project
+this is a big task so make a plan how step by step got features from 2way_explorer.py to py_m2w project
+the main feature is file explorer for the work folder root and all linked files
+i expect paste chatML to chat and paste md to message editors already work but need to check
+because explorer add files to single md, we need implement this for active editor. think how logically better. e.g. user click message (set cursor) then explorer attach selected to this message. Need to carefully save links so toggle full/signature/none/full will not cause lost of link. the easy way to interact is click several times in cycle so mode goes throug ''(none) and this should not cause lost link position.
+

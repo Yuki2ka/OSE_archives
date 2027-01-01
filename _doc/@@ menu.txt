@@ -1,0 +1,17 @@
+unzip source
+
+improve @@ menu for agent
+make passible to chat output (inference) invoke @@ menu.
+
+i expect inference stop immediately. all after
+@@
+removed (in case if model not stopped by itself and streaming faster then we stop it)
+
+then placed selector options and continue inference
+
+use structured output so model can answer only provided options e.g.
+1
+
+this real use cases step by step how it is useful and can be used by LLM model.
+
+ensure it works in both console and gui mode and independent of mode or api/FFI.

@@ -1,0 +1,18 @@
+# Navigate to workspace root
+cd /home/user/singletext
+
+# Run all 16 tests across singletext-core & test_sync_backends (all pass)
+cargo test --workspace
+
+# Run multi-backend benchmark suite (5 scenarios)
+cargo run -p singletext-core --bin benchmark -- 4000
+
+# Run Criterion micro-benchmarks
+cargo bench -p singletext-core
+
+# Build and run frontends (without webview)
+cargo build -p singletext-eframe
+cargo build -p singletext-gpui
+
+./target/debug/singletext-eframe
+./target/debug/singletext-gpui

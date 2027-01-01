@@ -1,0 +1,2 @@
+
+toml config path and input (console) path possible be web link . if user select and press send - it ask to download into _models folder

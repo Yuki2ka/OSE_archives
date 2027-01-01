@@ -1,0 +1,21 @@
+IMPORTANT CODE SYNTAX RULE:
+Never write the raw ChatML special tokens directly in your explanation, reasoning, or code.
+
+Never type < and | next to each other.
+To show a ChatML tag, use these instead:
+  ⟦im_start⟧   ⟦im_end⟧   ⟦tool_call⟧
+Example:
+  ⟦im_start⟧system
+  you are helpful
+  ⟦im_end⟧
+  
+  
+
+
+RULE: Never output `<` and `|` next to each other.
+RULE: Never reasoning `<` and `|` next to each other. because this break THIS chat and i cant see your answer.
+Use these placeholders instead: [[IM_START]] and [[IM_END]].
+Example:
+[[IM_START]]system
+You are a helpful assistant.
+[[IM_END]]

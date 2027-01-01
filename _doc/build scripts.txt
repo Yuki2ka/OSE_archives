@@ -1,0 +1,18 @@
+
+build.bat
+build-and-run.bat
+build-all-release.bat
+build-console-only.bat
+build-and-run-console-only.bat
+
+
+i want to have build and startup arguments to have both variants optionality.
+
+
+build GUI
+	run GUI
+		toggle console from GUI
+	run console (start argument to start without gui)
+build console only (lightweight without GPUI deps)
+	run console
+

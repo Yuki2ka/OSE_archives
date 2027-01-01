@@ -1,0 +1,197 @@
+## Problem Analysis
+
+You want to visualize KV cache validity in the ChatML text:
+- **Green**: Text that matches what was sent during last inference (KV cache still valid)
+- **Pink**: Text after edits where token positions shifted (KV cache broken, needs refill)
+
+The key insight is: **the break point is wherever current document first diverges from the post-inference snapshot**.
+
+## Core Algorithm
+
+### 1. Snapshot After Inference
+
+After each LLM completion, capture a reference state:
+
+```python
+# In llm_controller.py, after _append_assistant_message()
+def _capture_kv_snapshot(self) -> None:
+    """Record document state as KV cache anchor point."""
+    self.app.kv_snapshot_text = self.app.backend.text()
+    self.app.kv_snapshot_revision = self.app.backend.revision
+```
+
+### 2. Compute Break Point on Render
+
+Compare current text against snapshot to find first divergence:
+
+```python
+def compute_kv_break_point(snapshot_text: str, current_text: str) -> int | None:
+    """Find first position where current diverges from post-inference snapshot.
+    
+    Returns:
+        - Position of first differing character (break point), or
+        - None if texts are identical (no break)
+    """
+    min_len = min(len(snapshot_text), len(current_text))
+    
+    # Fast path: identical lengths, check equality first
+    if len(snapshot_text) == len(current_text):
+        return None if snapshot_text == current_text else _find_first_diff(snapshot_text, current_text, min_len)
+    
+    # Different lengths means divergence exists somewhere
+    diff_pos = _find_first_diff(snapshot_text, current_text, min_len)
+    return diff_pos if diff_pos is not None else min_len
+
+def _find_first_diff(a: str, b: str, limit: int) -> int | None:
+    """Linear scan for first differing character."""
+    for i in range(limit):
+        if a[i] != b[i]:
+            return i
+    return None
+```
+
+### 3. Derive Highlight Ranges
+
+```python
+def compute_kv_highlight_ranges(snapshot_text: str, current_text: str) -> tuple[int | None, int | None]:
+    """Compute (green_end, pink_start) for highlighting.
+    
+    Logic:
+    - Green = [0, break_point): text unchanged from inference snapshot
+    - Pink = [break_point, len(current)): text after divergence, KV invalid
+    
+    Edge cases handled:
+    - No edits since inference -> green entire snapshot length, no pink
+    - Edit at position P -> green [0,P), pink [P, end)
+    - Deletion before cache region -> pink from deletion point (offsets shifted)
+    """
+    break_point = compute_kv_break_point(snapshot_text, current_text)
+    
+    if break_point is None:
+        # No divergence: entire snapshot text still valid in KV cache
+        return len(snapshot_text), None
+    
+    # Divergence found: green up to break, pink from break onwards
+    return break_point, break_point
+```
+
+## Why This Works for All Edit Types
+
+| Edit Type | Example | Break Point | Result |
+|-----------|---------|-------------|--------|
+| Insert at P=50 | `abc\ndef` → `abc\n**X**def` | 4 (first `\n` vs `X`) | Green [0,4), Pink [4,end) |
+| Delete at P=100 | removes chars | 100 (char mismatch or length diff) | Green [0,100), Pink [100,end) |
+| Replace range [P,Q] | changes content | P (first changed char) | Green [0,P), Pink [P,end) |
+| Edit before cached region | modifies early text | edit position | Pink from there — offsets shifted for everything after |
+
+The critical insight: **any edit shifts token positions downstream**, so the break point is always the first divergence, regardless of whether it's an insert/delete/replace.
+
+## Integration Points
+
+### State (gui/state.py)
+```python
+@dataclass
+class EditState:
+    # ... existing fields ...
+    
+    # KV cache visualization state
+    kv_snapshot_text: str | None = None      # Document text after last inference
+    kv_snapshot_revision: int = -1            # Backend revision at snapshot time
+```
+
+### Capture (gui/llm_controller.py)
+In `_poll_llm_queue`, when `kind == "done"`:
+```python
+elif kind == "done":
+    self.app.llm_busy = False
+    self._append_assistant_message(payload or self.app.llm_stream or "(empty response)")
+    
+    # Capture KV snapshot after appending assistant response
+    self.app.kv_snapshot_text = self.app.backend.text()
+    self.app.kv_snapshot_revision = self.app.backend.revision
+    
+    self.app.save_var.set(f"LLM done: {len(payload)} chars")
+```
+
+### Apply Highlights (gui/views/message_panel.py)
+In `_sync_message_cards`, after updating each message area's text:
+```python
+def _apply_kv_highlights(self, area: tk.Text, msg_body_start: int, current_text: str):
+    """Apply green/pink highlighting based on KV cache validity."""
+    snapshot = self.app.kv_snapshot_text
+    if not snapshot or not area.winfo_exists():
+        return
+    
+    break_point = compute_kv_break_point(snapshot, current_text)
+    
+    # Remove existing tags
+    area.tag_remove("kv_valid", "1.0", "end")
+    area.tag_remove("kv_invalid", "1.0", "end")
+    
+    if break_point is None:
+        # All snapshot text still valid
+        if len(snapshot) > 0:
+            end_tag = f"1.{min(len(snapshot), len(current_text))}"
+            area.tag_add("kv_valid", "1.0", end_tag)
+        return
+    
+    # Green: [0, break_point)
+    if break_point > 0:
+        area.tag_add("kv_valid", "1.0", f"1.{break_point}")
+    
+    # Pink: [break_point, end)
+    if break_point < len(current_text):
+        area.tag_add("kv_invalid", f"1.{break_point}", "end")
+
+# Initialize tags once in _render_messages after creating each area:
+area.tag_configure("kv_valid", background="#e6ffe6")   # soft green
+area.tag_configure("kv_invalid", background="#ffe6f0")  # soft pink
+```
+
+### Invalidate on Edit
+When user edits, the next render automatically recomputes highlights since `current_text` changed. No explicit invalidation needed — it's derived from comparing against the immutable snapshot.
+
+## Performance Considerations
+
+1. **Linear scan is fine**: For typical chat documents (< 50K chars), scanning for first diff is negligible
+2. **Only on visible panels**: Apply highlights only when syncing visible message cards
+3. **No per-keystroke overhead**: Highlights computed during existing `_sync_message_cards` call (already debounced at 120ms)
+
+## Mermaid Diagram of the Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant App
+    participant LLM
+    participant KVTracker
+    
+    Note over User,LLM: Phase 1: Inference
+    User->>App: Send chat
+    App->>LLM: Complete(messages)
+    LLM-->>App: Response tokens
+    App->>App: Append assistant message
+    App->>KVTracker: capture_snapshot(text_after_inference)
+    
+    Note over User,LLM: Phase 2: User edits
+    User->>App: Edit at position P
+    
+    Note over User,LLM: Phase 3: Render with highlights
+    App->>KVTracker: compute_break_point(snapshot, current_text)
+    KVTracker-->>App: break_point = first divergence
+    alt no edits since inference
+        App->>App: Highlight [0,snapshot_len] green
+    else edit occurred
+        App->>App: Highlight [0,break) green<br/>Highlight [break,end) pink
+    end
+```
+
+## Summary
+
+The algorithm is intentionally simple and robust:
+
+1. **After inference**: save full document text as snapshot
+2. **On render**: find first position where current differs from snapshot
+3. **Green** = unchanged prefix, **Pink** = everything after divergence
+
+This correctly handles all edit types because any modification (insert/delete/replace) creates a character-level divergence at or before the edit point, and token positions shift for everything downstream — exactly what makes KV cache invalid.

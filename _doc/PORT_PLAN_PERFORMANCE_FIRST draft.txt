@@ -1,0 +1,40 @@
+plan based on maintain performance and start from global to low level. note we already invest a lot into good architecture and performance of rust_75 and it should not be burred under unnecessary wrappers or some typical patterns..
+
+1
+i think firstly need to introduce similar build-run scripts 
+enable FFI
+enable web API
+enable FFI our server
+enable GUI efame
+enable GUI gpui
+
+to be able build and run minimal console without gui and ffi
+
+2
+then fix architecture to make it works
+
+3
+ensure it use best performance and use message system/sync while use API streaming
+
+4
+open model, create toml
+
+4b
+Explorer and workspace persistence
+
+_notes workspace root;
+file loading/saving, directories, images and signature view;
+_models as a configuration/provider root, not only a GGUF directory;
+role inferred from filenames such as name.sys.md, name.user.md,
+name.assistant.md and name.tool.md;
+
+5
+port @@ menu. ensure it works from console and from editors 
+
+6
+save statists, Provider-neutral request statistics
+
+
+
+
+ 

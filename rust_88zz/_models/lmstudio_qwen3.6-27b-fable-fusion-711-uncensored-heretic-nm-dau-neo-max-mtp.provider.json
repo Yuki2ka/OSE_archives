@@ -1,0 +1,12 @@
+{
+  "id": "lmstudio:qwen3.6-27b-fable-fusion-711-uncensored-heretic-nm-dau-neo-max-mtp",
+  "provider_type": "lmstudio",
+  "name": "LM Studio",
+  "base_url": "http://127.0.0.1:1234",
+  "model": "qwen3.6-27b-fable-fusion-711-uncensored-heretic-nm-dau-neo-max-mtp",
+  "api_key": "",
+  "api_key_env": null,
+  "online": false,
+  "stream": true,
+  "virtual_item": false
+}

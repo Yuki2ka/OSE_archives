@@ -1,0 +1,12 @@
+{
+  "id": "test:model",
+  "provider_type": "openai",
+  "name": "Test",
+  "base_url": "http://localhost:1234",
+  "model": "model",
+  "api_key": "",
+  "api_key_env": "TEST_API_KEY",
+  "online": true,
+  "stream": true,
+  "virtual_item": false
+}

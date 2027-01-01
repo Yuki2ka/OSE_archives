@@ -1,0 +1,4 @@
+
+
+also because source of truth should not changed during switch backend i expect output text also should not changed and gui should not rebuild. regardless of what internal rebuild need to use PieceTable /  SyncPump.
+

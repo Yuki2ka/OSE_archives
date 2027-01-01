@@ -1,0 +1,33 @@
+[package]
+name = "singletext-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "SingleText editor engine: message-first chat history, sync backends, explorer, and optional LLM providers."
+
+[features]
+default = []
+# HTTP/OpenAI-compatible provider. Off by default so minimal console builds do
+# not pull reqwest/rustls or any network stack.
+http-api = ["dep:reqwest"]
+# Slow/heavy: pulls llama-cpp-4 / llama-cpp-sys-4 and may build/link llama.cpp.
+llama-cpp = ["dep:llama-cpp-4", "dep:llama-cpp-sys-4"]
+# Server code is local-llama only. The feature exists to keep build variants
+# deterministic even before the full OpenAI-compatible bridge is wired here.
+local-server = ["llama-cpp"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+fastrand = { workspace = true }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"], optional = true }
+llama-cpp-4 = { version = "0.4", optional = true, features = ["cuda"] }
+llama-cpp-sys-4 = { version = "0.4", default-features = false, optional = true, features = ["cuda", "dynamic-link", "openmp", "mtmd"] }
+
+[lib]
+name = "singletext_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "benchmark"
+path = "src/bin/benchmark.rs"

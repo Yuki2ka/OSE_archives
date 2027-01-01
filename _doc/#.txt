@@ -1,0 +1,3 @@
+do you found any other missing features?
+
+if yes - implement. if all ok - continue with rust (source provided) - backport similar features. see rust plan. use eframe, because GPUI very heavy and difficult.

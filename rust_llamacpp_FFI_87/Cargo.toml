@@ -1,0 +1,119 @@
+[package]
+name = "gpui_text_editor"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+# The console package is a deliberately independent nested workspace.
+# Its lockfile must never resolve GUI/Zed dependencies.
+exclude = ["console", "api-console", "api-gui"]
+
+# =============================================================================
+# CRITICAL: how the `gpui` / `gpui_platform` dependencies must be declared
+# -----------------------------------------------------------------------------
+# `gpui-component` depends on TWO different zed sources internally:
+#   * `gpui`         -> the zed DEFAULT BRANCH (no `rev`)
+#   * `gpui_platform`-> a PINNED zed commit
+# Because `gpui_platform` itself depends on `gpui`, this pulls `gpui` from two
+# different zed commits. If our crate referenced `gpui` from a third source
+# (e.g. a different `rev`), the build would fail with errors like
+# "there are multiple different versions of crate `gpui` in the dependency
+# graph" (type mismatches such as `gpui::WindowOptions` vs
+# `gpui::platform::WindowOptions`).
+#
+# The fix that works: declare `gpui` and `gpui_platform` with the SAME git
+# source strings that `gpui-component` uses (i.e. NO extra `rev` on our side).
+# Cargo then unifies every `gpui` to the single zed default-branch commit, and
+# the whole graph shares one `gpui` instance. This is why these use plain
+# `{ git = "..." }` with no `rev`.
+#
+# DO NOT use a `[patch]` to force a specific commit unless you fully understand
+# cargo's rules (see README). In short:
+#   * A `[patch]` replacement must NOT equal any normal dependency's source,
+#     otherwise cargo errors with "patch for `gpui` points to the same source".
+#   * A git `[patch]` key that differs from the replacement only by `.git` vs
+#     no-`.git` is normalized to the same source and is rejected.
+#   * If the replacement commit publishes `gpui` at an unusual version
+#     (e.g. `0.0.0`), cargo reports "resolved to more than one candidate".
+# The simplest, most robust approach is to track the default branch as below.
+# =============================================================================
+
+[features]
+default = ["gui", "local-llama"]
+# API-only external OpenAI-compatible inference backend (no local inference).
+api = []
+# Local llama.cpp/CUDA backend. Existing editor code is migrated behind this feature incrementally.
+local-llama = ["dep:llama-cpp-4", "dep:llama-cpp-sys-4"]
+# Enables the in-process OpenAI-compatible HTTP bridge
+# (`--server`, `/v1/chat/completions`, default port 1232) and the Hermes
+# launcher that can point Hermes at that bridge.
+server = ["local-llama"]
+gui = [
+	"dep:gpui",
+	"dep:gpui_platform",
+	"dep:gpui-component",
+	"dep:rfd",
+	"dep:clipboard-win",
+	"dep:async-channel",
+	"dep:ropey"
+]
+
+[dependencies]
+# Plain git sources (no `rev`) so they match gpui-component's own sources and
+# the resolver unifies everything to one `gpui`. `main.rs` is written against
+# this gpui API.
+gpui = { git = "https://github.com/zed-industries/zed", optional = true }
+gpui_platform = { git = "https://github.com/zed-industries/zed", optional = true }
+# `tree-sitter-markdown` turns on `InputState::code_editor("markdown")` — the
+# markdown-aware syntax highlighter + tree-sitter fold candidates the preview
+# pane uses (foldable `# @role` sections and ``` fences). Adding a FEATURE does
+# not change the git source, so the gpui-unification rule above is preserved.
+gpui-component = { git = "https://github.com/longbridge/gpui-component", features = ["tree-sitter-markdown"], optional = true }
+rfd = { version = "*", optional = true }
+# NOTE: `clipboard-win`'s `get_clipboard` is generic over the value AND the
+# format type. Always call it as `get_clipboard::<String, _>(formats::Unicode)`
+# (see src/main.rs), otherwise you get "type annotations needed" /
+# "function takes 2 generic arguments" errors.
+clipboard-win = { version = "*", optional = true }
+flate2 = { version = "1.0", default-features = false, features = ["miniz_oxide"] }
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "gzip", "json", "rustls-tls"] }
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+# TOML for the flat on-disk configs (per-model companion presets + app
+# settings). The chat-template cache stays JSON because it stores arbitrary
+# free-form template source where JSON's lossless string escaping matters.
+toml = "0.8"
+# `toml_edit` (already a transitive dep of `toml`) is used to read/write the
+# `[token_stats]` table inside a model's companion TOML without disturbing the
+# user's hand-edited `ModelPreset` fields.
+toml_edit = "0.22"
+anyhow = "1.0"
+# `cuda` enables CUDA-aware Rust paths; the actual CUDA kernels are NOT compiled
+# by cargo (see LLAMA_PREBUILT_DIR in .cargo/config.toml). `dynamic-link` is a
+# llama-cpp-4 default feature and makes the crate link the prebuilt shared libs
+# (DLLs) from z:\ed\vendor\llama_cuda instead of compiling llama.cpp from source.
+llama-cpp-4 = { version = "0.4", features = ["cuda"], optional = true }
+# Direct dep on the same sys crate `llama-cpp-4` uses, with the exact same
+# feature set, so cargo reuses the single already-built instance (no second
+# copy / no recompile). Needed to call `llama_chat_apply_template` directly and
+# render a cached chat template without loading the model weights.
+llama-cpp-sys-4 = { version = "0.4", default-features = false, features = ["cuda", "dynamic-link", "openmp", "mtmd"], optional = true }
+tar = "0.4"
+csv = "1"
+# Already present in the lockfile (pulled transitively by gpui); an async channel lets the
+# GUI's token-consumer loop yield to the executor instead of blocking the main thread.
+async-channel = { version = "2", optional = true }
+# `ropey` already exists in the lockfile (pulled transitively by gpui-component);
+# declaring it directly reuses the same compiled instance. The `sync_doc` module
+# uses it for O(log N) rope-based document storage (no recompile, no extra copy).
+ropey = { version = "1", optional = true }
+
+# =============================================================================
+# Release build profile: optimize for size + speed, drop debug overhead
+# =============================================================================
+[profile.release]
+lto = true           # link-time optimization, removes dead code across crates
+codegen-units = 1    # better optimization, smaller output (slower compile)
+panic = "abort"      # drop panic unwinding machinery
+strip = true         # strip symbols

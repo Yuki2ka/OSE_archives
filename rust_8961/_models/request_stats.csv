@@ -1,0 +1,6 @@
+request_id,provider,model,started_unix_ms,wall_ms,first_token_ms,prompt_chars,completion_chars,prompt_tokens,completion_tokens,token_source,chars_per_second,ok,error
+1,"openai-compatible","qwen3.5-0.8b",1785814015723,3584,3565,181,1018,46,255,estimated,283.990,true,""
+2,"openai-compatible","qwen3.5-0.8b",1785814044481,67,,77,0,20,0,estimated,0.000,true,""
+1,"openai-compatible","qwen3.6-27b-fable-fusion-711-uncensored-heretic-nm-dau-neo-max-mtp",1785814232320,31946,,77,0,20,0,estimated,0.000,true,""
+2,"openai-compatible","qwen3.6-27b-fable-fusion-711-uncensored-heretic-nm-dau-neo-max-mtp",1785814275925,39,,77,0,20,0,estimated,0.000,true,""
+3,"openai-compatible","qwen3.6-27b-fable-fusion-711-uncensored-heretic-nm-dau-neo-max-mtp",1785814281243,43,,77,0,20,0,estimated,0.000,true,""

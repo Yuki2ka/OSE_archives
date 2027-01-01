@@ -1,0 +1,23 @@
+[package]
+name = "singletext-console"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "Console-only adapter for singletext-core (no GUI, no llama-cpp by default)."
+
+[workspace]
+members = ["."]
+
+define = { "CARGO_TARGET_DIR" = "../../target" }
+
+[features]
+default = []
+http-api = []
+llama-cpp = ["singletext-core/llama-cpp"]
+
+[[bin]]
+name = "console"
+path = "src/main.rs"
+
+[dependencies]
+singletext-core = { path = "../core", default-features = false }

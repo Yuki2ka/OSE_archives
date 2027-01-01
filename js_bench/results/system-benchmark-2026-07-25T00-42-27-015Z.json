@@ -1,0 +1,1435 @@
+{
+  "schema": "chatml-editor-system-benchmark/v1",
+  "createdAt": "2026-07-25T00:42:27.013Z",
+  "node": "v20.20.2",
+  "platform": "linux-x64",
+  "hostname": "e2b.local",
+  "options": {
+    "reps": 3,
+    "warmup": 1,
+    "scenarios": [
+      "paste",
+      "stream",
+      "edit",
+      "reorder"
+    ],
+    "variants": [
+      {
+        "name": "js",
+        "directory": "js"
+      },
+      {
+        "name": "js_unicode",
+        "directory": "js_unicode"
+      }
+    ],
+    "output": null,
+    "quick": true
+  },
+  "measuredPath": "source edit -> backend/frame work -> backend.text() -> shared ChatML parser",
+  "validation": "after every edit: exact source text, message/block structural shape, diagnostics, and drained queue",
+  "scenarios": {
+    "paste": {
+      "sourceEdits": 1,
+      "finalChars": 31334,
+      "finalMessages": 20,
+      "finalBlocks": 40
+    },
+    "stream": {
+      "sourceEdits": 25,
+      "finalChars": 21602,
+      "finalMessages": 14,
+      "finalBlocks": 28
+    },
+    "edit": {
+      "sourceEdits": 19,
+      "finalChars": 19351,
+      "finalMessages": 14,
+      "finalBlocks": 28
+    },
+    "reorder": {
+      "sourceEdits": 11,
+      "finalChars": 19460,
+      "finalMessages": 14,
+      "finalBlocks": 28
+    }
+  },
+  "rows": [
+    {
+      "scenario": "paste",
+      "backend": "js/piece",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 0.5579449999999895,
+          "p95": 2.316283999999996,
+          "min": 0.5142510000000016,
+          "max": 2.316283999999996
+        },
+        "inputMs": {
+          "median": 0.5579449999999895,
+          "p95": 2.316283999999996
+        },
+        "interactionMs": {
+          "median": 0,
+          "p95": 0
+        },
+        "maxStepMs": {
+          "median": 0.5579449999999895,
+          "p95": 2.316283999999996
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 31334,
+          "messages": 20,
+          "blocks": 40,
+          "diagnostics": [],
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 0.5142510000000016,
+          "inputMs": 0.5142510000000016,
+          "interactionMs": 0,
+          "maxStepMs": 0.5142510000000016,
+          "maxSettleLoops": 1,
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0,
+          "finalChars": 31334,
+          "finalMessages": 20,
+          "finalBlocks": 40,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 0.5579449999999895,
+          "inputMs": 0.5579449999999895,
+          "interactionMs": 0,
+          "maxStepMs": 0.5579449999999895,
+          "maxSettleLoops": 1,
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0,
+          "finalChars": 31334,
+          "finalMessages": 20,
+          "finalBlocks": 40,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 2.316283999999996,
+          "inputMs": 2.316283999999996,
+          "interactionMs": 0,
+          "maxStepMs": 2.316283999999996,
+          "maxSettleLoops": 1,
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0,
+          "finalChars": 31334,
+          "finalMessages": 20,
+          "finalBlocks": 40,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "paste",
+      "backend": "js/slot",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 0.5289040000000114,
+          "p95": 0.5627720000000096,
+          "min": 0.48299299999999334,
+          "max": 0.5627720000000096
+        },
+        "inputMs": {
+          "median": 0.5289040000000114,
+          "p95": 0.5627720000000096
+        },
+        "interactionMs": {
+          "median": 0,
+          "p95": 0
+        },
+        "maxStepMs": {
+          "median": 0.5289040000000114,
+          "p95": 0.5627720000000096
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 31334,
+          "messages": 20,
+          "blocks": 40,
+          "diagnostics": [],
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 0.48299299999999334,
+          "inputMs": 0.48299299999999334,
+          "interactionMs": 0,
+          "maxStepMs": 0.48299299999999334,
+          "maxSettleLoops": 1,
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0,
+          "finalChars": 31334,
+          "finalMessages": 20,
+          "finalBlocks": 40,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 0.5627720000000096,
+          "inputMs": 0.5627720000000096,
+          "interactionMs": 0,
+          "maxStepMs": 0.5627720000000096,
+          "maxSettleLoops": 1,
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0,
+          "finalChars": 31334,
+          "finalMessages": 20,
+          "finalBlocks": 40,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 0.5289040000000114,
+          "inputMs": 0.5289040000000114,
+          "interactionMs": 0,
+          "maxStepMs": 0.5289040000000114,
+          "maxSettleLoops": 1,
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0,
+          "finalChars": 31334,
+          "finalMessages": 20,
+          "finalBlocks": 40,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "paste",
+      "backend": "js_unicode/piece",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 1.0100590000000125,
+          "p95": 1.0454210000000046,
+          "min": 1.0028210000000115,
+          "max": 1.0454210000000046
+        },
+        "inputMs": {
+          "median": 1.0100590000000125,
+          "p95": 1.0454210000000046
+        },
+        "interactionMs": {
+          "median": 0,
+          "p95": 0
+        },
+        "maxStepMs": {
+          "median": 1.0100590000000125,
+          "p95": 1.0454210000000046
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 31334,
+          "messages": 20,
+          "blocks": 40,
+          "diagnostics": [],
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 1.0454210000000046,
+          "inputMs": 1.0454210000000046,
+          "interactionMs": 0,
+          "maxStepMs": 1.0454210000000046,
+          "maxSettleLoops": 1,
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0,
+          "finalChars": 31334,
+          "finalMessages": 20,
+          "finalBlocks": 40,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 1.0028210000000115,
+          "inputMs": 1.0028210000000115,
+          "interactionMs": 0,
+          "maxStepMs": 1.0028210000000115,
+          "maxSettleLoops": 1,
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0,
+          "finalChars": 31334,
+          "finalMessages": 20,
+          "finalBlocks": 40,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 1.0100590000000125,
+          "inputMs": 1.0100590000000125,
+          "interactionMs": 0,
+          "maxStepMs": 1.0100590000000125,
+          "maxSettleLoops": 1,
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0,
+          "finalChars": 31334,
+          "finalMessages": 20,
+          "finalBlocks": 40,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "paste",
+      "backend": "js_unicode/slot",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 0.9947299999999757,
+          "p95": 1.0787960000000112,
+          "min": 0.8663960000000088,
+          "max": 1.0787960000000112
+        },
+        "inputMs": {
+          "median": 0.9947299999999757,
+          "p95": 1.0787960000000112
+        },
+        "interactionMs": {
+          "median": 0,
+          "p95": 0
+        },
+        "maxStepMs": {
+          "median": 0.9947299999999757,
+          "p95": 1.0787960000000112
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 31334,
+          "messages": 20,
+          "blocks": 40,
+          "diagnostics": [],
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 0.9947299999999757,
+          "inputMs": 0.9947299999999757,
+          "interactionMs": 0,
+          "maxStepMs": 0.9947299999999757,
+          "maxSettleLoops": 1,
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0,
+          "finalChars": 31334,
+          "finalMessages": 20,
+          "finalBlocks": 40,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 1.0787960000000112,
+          "inputMs": 1.0787960000000112,
+          "interactionMs": 0,
+          "maxStepMs": 1.0787960000000112,
+          "maxSettleLoops": 1,
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0,
+          "finalChars": 31334,
+          "finalMessages": 20,
+          "finalBlocks": 40,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 0.8663960000000088,
+          "inputMs": 0.8663960000000088,
+          "interactionMs": 0,
+          "maxStepMs": 0.8663960000000088,
+          "maxSettleLoops": 1,
+          "operations": 1,
+          "inputOperations": 1,
+          "interactionOperations": 0,
+          "finalChars": 31334,
+          "finalMessages": 20,
+          "finalBlocks": 40,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "stream",
+      "backend": "js/piece",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 8.189391000000057,
+          "p95": 9.327177999999861,
+          "min": 7.334946000000031,
+          "max": 9.327177999999861
+        },
+        "inputMs": {
+          "median": 0.33022500000001287,
+          "p95": 2.3687789999999893
+        },
+        "interactionMs": {
+          "median": 7.027165000000025,
+          "p95": 7.8591660000000445
+        },
+        "maxStepMs": {
+          "median": 1.358364999999992,
+          "p95": 2.3687789999999893
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 21602,
+          "messages": 14,
+          "blocks": 28,
+          "diagnostics": [],
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 7.334946000000031,
+          "inputMs": 0.30778100000000563,
+          "interactionMs": 7.027165000000025,
+          "maxStepMs": 0.3504819999999995,
+          "maxSettleLoops": 1,
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24,
+          "finalChars": 21602,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 9.327177999999861,
+          "inputMs": 2.3687789999999893,
+          "interactionMs": 6.958398999999872,
+          "maxStepMs": 2.3687789999999893,
+          "maxSettleLoops": 1,
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24,
+          "finalChars": 21602,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 8.189391000000057,
+          "inputMs": 0.33022500000001287,
+          "interactionMs": 7.8591660000000445,
+          "maxStepMs": 1.358364999999992,
+          "maxSettleLoops": 1,
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24,
+          "finalChars": 21602,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "stream",
+      "backend": "js/slot",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 8.843861999999916,
+          "p95": 9.05378200000007,
+          "min": 8.69484899999992,
+          "max": 9.05378200000007
+        },
+        "inputMs": {
+          "median": 0.27232100000000514,
+          "p95": 0.35122700000005125
+        },
+        "interactionMs": {
+          "median": 8.571540999999911,
+          "p95": 8.702555000000018
+        },
+        "maxStepMs": {
+          "median": 1.7423809999999946,
+          "p95": 2.008011999999951
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 21602,
+          "messages": 14,
+          "blocks": 28,
+          "diagnostics": [],
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 8.69484899999992,
+          "inputMs": 0.2714330000000018,
+          "interactionMs": 8.423415999999918,
+          "maxStepMs": 1.7423809999999946,
+          "maxSettleLoops": 1,
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24,
+          "finalChars": 21602,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 8.843861999999916,
+          "inputMs": 0.27232100000000514,
+          "interactionMs": 8.571540999999911,
+          "maxStepMs": 1.625992999999994,
+          "maxSettleLoops": 1,
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24,
+          "finalChars": 21602,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 9.05378200000007,
+          "inputMs": 0.35122700000005125,
+          "interactionMs": 8.702555000000018,
+          "maxStepMs": 2.008011999999951,
+          "maxSettleLoops": 1,
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24,
+          "finalChars": 21602,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "stream",
+      "backend": "js_unicode/piece",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 10.017753999999854,
+          "p95": 10.426025000000095,
+          "min": 9.994779999999935,
+          "max": 10.426025000000095
+        },
+        "inputMs": {
+          "median": 0.30012299999998504,
+          "p95": 0.5227929999999787
+        },
+        "interactionMs": {
+          "median": 9.733228999999824,
+          "p95": 10.12590200000011
+        },
+        "maxStepMs": {
+          "median": 2.6417040000000043,
+          "p95": 3.089404000000002
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 21602,
+          "messages": 14,
+          "blocks": 28,
+          "diagnostics": [],
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 9.994779999999935,
+          "inputMs": 0.5227929999999787,
+          "interactionMs": 9.471986999999956,
+          "maxStepMs": 1.5072830000000295,
+          "maxSettleLoops": 1,
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24,
+          "finalChars": 21602,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 10.017753999999854,
+          "inputMs": 0.28452500000003056,
+          "interactionMs": 9.733228999999824,
+          "maxStepMs": 2.6417040000000043,
+          "maxSettleLoops": 1,
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24,
+          "finalChars": 21602,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 10.426025000000095,
+          "inputMs": 0.30012299999998504,
+          "interactionMs": 10.12590200000011,
+          "maxStepMs": 3.089404000000002,
+          "maxSettleLoops": 1,
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24,
+          "finalChars": 21602,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "stream",
+      "backend": "js_unicode/slot",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 7.90921000000003,
+          "p95": 9.820725000000039,
+          "min": 7.205136999999979,
+          "max": 9.820725000000039
+        },
+        "inputMs": {
+          "median": 0.291437999999971,
+          "p95": 1.4801299999999742
+        },
+        "interactionMs": {
+          "median": 6.924103999999943,
+          "p95": 9.529287000000068
+        },
+        "maxStepMs": {
+          "median": 1.4801299999999742,
+          "p95": 1.9082870000000298
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 21602,
+          "messages": 14,
+          "blocks": 28,
+          "diagnostics": [],
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 9.820725000000039,
+          "inputMs": 0.291437999999971,
+          "interactionMs": 9.529287000000068,
+          "maxStepMs": 1.9082870000000298,
+          "maxSettleLoops": 1,
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24,
+          "finalChars": 21602,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 7.205136999999979,
+          "inputMs": 0.2810330000000363,
+          "interactionMs": 6.924103999999943,
+          "maxStepMs": 0.6878110000000106,
+          "maxSettleLoops": 1,
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24,
+          "finalChars": 21602,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 7.90921000000003,
+          "inputMs": 1.4801299999999742,
+          "interactionMs": 6.429080000000056,
+          "maxStepMs": 1.4801299999999742,
+          "maxSettleLoops": 1,
+          "operations": 25,
+          "inputOperations": 1,
+          "interactionOperations": 24,
+          "finalChars": 21602,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "edit",
+      "backend": "js/piece",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 7.425442000000032,
+          "p95": 11.534967999999992,
+          "min": 4.879136999999957,
+          "max": 11.534967999999992
+        },
+        "inputMs": {
+          "median": 0.42596800000001167,
+          "p95": 0.4698149999999828
+        },
+        "interactionMs": {
+          "median": 6.999474000000021,
+          "p95": 11.06515300000001
+        },
+        "maxStepMs": {
+          "median": 1.6098250000000007,
+          "p95": 2.0245239999999853
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 19351,
+          "messages": 14,
+          "blocks": 28,
+          "diagnostics": [],
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 11.534967999999992,
+          "inputMs": 0.4698149999999828,
+          "interactionMs": 11.06515300000001,
+          "maxStepMs": 2.0245239999999853,
+          "maxSettleLoops": 1,
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18,
+          "finalChars": 19351,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 7.425442000000032,
+          "inputMs": 0.42596800000001167,
+          "interactionMs": 6.999474000000021,
+          "maxStepMs": 1.6098250000000007,
+          "maxSettleLoops": 1,
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18,
+          "finalChars": 19351,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 4.879136999999957,
+          "inputMs": 0.28382699999997385,
+          "interactionMs": 4.595309999999984,
+          "maxStepMs": 0.28586500000000115,
+          "maxSettleLoops": 1,
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18,
+          "finalChars": 19351,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "edit",
+      "backend": "js/slot",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 7.265886999999964,
+          "p95": 7.943484999999896,
+          "min": 5.2819299999999885,
+          "max": 7.943484999999896
+        },
+        "inputMs": {
+          "median": 0.30140700000004017,
+          "p95": 2.2849620000000073
+        },
+        "interactionMs": {
+          "median": 4.9809249999999565,
+          "p95": 7.671224999999879
+        },
+        "maxStepMs": {
+          "median": 2.2849620000000073,
+          "p95": 2.778977999999995
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 19351,
+          "messages": 14,
+          "blocks": 28,
+          "diagnostics": [],
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 7.943484999999896,
+          "inputMs": 0.27226000000001704,
+          "interactionMs": 7.671224999999879,
+          "maxStepMs": 2.778977999999995,
+          "maxSettleLoops": 1,
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18,
+          "finalChars": 19351,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 7.265886999999964,
+          "inputMs": 2.2849620000000073,
+          "interactionMs": 4.9809249999999565,
+          "maxStepMs": 2.2849620000000073,
+          "maxSettleLoops": 1,
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18,
+          "finalChars": 19351,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 5.2819299999999885,
+          "inputMs": 0.30140700000004017,
+          "interactionMs": 4.980522999999948,
+          "maxStepMs": 0.3259840000000054,
+          "maxSettleLoops": 1,
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18,
+          "finalChars": 19351,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "edit",
+      "backend": "js_unicode/piece",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 7.587815999999862,
+          "p95": 10.2955970000001,
+          "min": 6.397333000000003,
+          "max": 10.2955970000001
+        },
+        "inputMs": {
+          "median": 0.42626300000000583,
+          "p95": 1.881371999999999
+        },
+        "interactionMs": {
+          "median": 7.161552999999856,
+          "p95": 8.414225000000101
+        },
+        "maxStepMs": {
+          "median": 1.7492780000000039,
+          "p95": 1.881371999999999
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 19351,
+          "messages": 14,
+          "blocks": 28,
+          "diagnostics": [],
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 10.2955970000001,
+          "inputMs": 1.881371999999999,
+          "interactionMs": 8.414225000000101,
+          "maxStepMs": 1.881371999999999,
+          "maxSettleLoops": 1,
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18,
+          "finalChars": 19351,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 7.587815999999862,
+          "inputMs": 0.42626300000000583,
+          "interactionMs": 7.161552999999856,
+          "maxStepMs": 1.7492780000000039,
+          "maxSettleLoops": 1,
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18,
+          "finalChars": 19351,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 6.397333000000003,
+          "inputMs": 0.2553090000000111,
+          "interactionMs": 6.142023999999992,
+          "maxStepMs": 1.6655870000000732,
+          "maxSettleLoops": 1,
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18,
+          "finalChars": 19351,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "edit",
+      "backend": "js_unicode/slot",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 6.625231999999983,
+          "p95": 7.387838999999872,
+          "min": 6.52837800000043,
+          "max": 7.387838999999872
+        },
+        "inputMs": {
+          "median": 0.28848500000003696,
+          "p95": 0.3176539999999477
+        },
+        "interactionMs": {
+          "median": 6.307578000000035,
+          "p95": 7.099353999999835
+        },
+        "maxStepMs": {
+          "median": 1.6955750000000762,
+          "p95": 1.7415869999999813
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 19351,
+          "messages": 14,
+          "blocks": 28,
+          "diagnostics": [],
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 6.625231999999983,
+          "inputMs": 0.3176539999999477,
+          "interactionMs": 6.307578000000035,
+          "maxStepMs": 1.6955750000000762,
+          "maxSettleLoops": 1,
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18,
+          "finalChars": 19351,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 7.387838999999872,
+          "inputMs": 0.28848500000003696,
+          "interactionMs": 7.099353999999835,
+          "maxStepMs": 1.7415869999999813,
+          "maxSettleLoops": 1,
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18,
+          "finalChars": 19351,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 6.52837800000043,
+          "inputMs": 0.274778000000083,
+          "interactionMs": 6.253600000000347,
+          "maxStepMs": 1.6459909999999809,
+          "maxSettleLoops": 1,
+          "operations": 19,
+          "inputOperations": 1,
+          "interactionOperations": 18,
+          "finalChars": 19351,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "reorder",
+      "backend": "js/piece",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 4.96875300000022,
+          "p95": 8.520067999999924,
+          "min": 2.826094999999782,
+          "max": 8.520067999999924
+        },
+        "inputMs": {
+          "median": 0.28534399999989546,
+          "p95": 0.291398000000072
+        },
+        "interactionMs": {
+          "median": 4.677355000000148,
+          "p95": 8.26115799999991
+        },
+        "maxStepMs": {
+          "median": 2.2676629999999705,
+          "p95": 3.1338719999999967
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 19460,
+          "messages": 14,
+          "blocks": 28,
+          "diagnostics": [],
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 2.826094999999782,
+          "inputMs": 0.28534399999989546,
+          "interactionMs": 2.5407509999998865,
+          "maxStepMs": 0.28534399999989546,
+          "maxSettleLoops": 1,
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10,
+          "finalChars": 19460,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 4.96875300000022,
+          "inputMs": 0.291398000000072,
+          "interactionMs": 4.677355000000148,
+          "maxStepMs": 2.2676629999999705,
+          "maxSettleLoops": 1,
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10,
+          "finalChars": 19460,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 8.520067999999924,
+          "inputMs": 0.2589100000000144,
+          "interactionMs": 8.26115799999991,
+          "maxStepMs": 3.1338719999999967,
+          "maxSettleLoops": 1,
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10,
+          "finalChars": 19460,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "reorder",
+      "backend": "js/slot",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 2.9313539999998284,
+          "p95": 2.941601000000105,
+          "min": 2.895131999999876,
+          "max": 2.941601000000105
+        },
+        "inputMs": {
+          "median": 0.25944700000002285,
+          "p95": 0.28553499999998166
+        },
+        "interactionMs": {
+          "median": 2.6560660000001235,
+          "p95": 2.672119999999836
+        },
+        "maxStepMs": {
+          "median": 0.31395499999996446,
+          "p95": 0.33548899999993864
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 19460,
+          "messages": 14,
+          "blocks": 28,
+          "diagnostics": [],
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 2.941601000000105,
+          "inputMs": 0.28553499999998166,
+          "interactionMs": 2.6560660000001235,
+          "maxStepMs": 0.33548899999993864,
+          "maxSettleLoops": 1,
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10,
+          "finalChars": 19460,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 2.895131999999876,
+          "inputMs": 0.25944700000002285,
+          "interactionMs": 2.635684999999853,
+          "maxStepMs": 0.28742299999998977,
+          "maxSettleLoops": 1,
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10,
+          "finalChars": 19460,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 2.9313539999998284,
+          "inputMs": 0.2592339999999922,
+          "interactionMs": 2.672119999999836,
+          "maxStepMs": 0.31395499999996446,
+          "maxSettleLoops": 1,
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10,
+          "finalChars": 19460,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "reorder",
+      "backend": "js_unicode/piece",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 4.86204500000008,
+          "p95": 6.216566999999941,
+          "min": 4.7375019999999495,
+          "max": 6.216566999999941
+        },
+        "inputMs": {
+          "median": 0.4331399999999803,
+          "p95": 0.46965499999998883
+        },
+        "interactionMs": {
+          "median": 4.392390000000091,
+          "p95": 5.783426999999961
+        },
+        "maxStepMs": {
+          "median": 0.47420400000009977,
+          "p95": 1.8252740000000358
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 19460,
+          "messages": 14,
+          "blocks": 28,
+          "diagnostics": [],
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 4.86204500000008,
+          "inputMs": 0.46965499999998883,
+          "interactionMs": 4.392390000000091,
+          "maxStepMs": 0.4738720000000285,
+          "maxSettleLoops": 1,
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10,
+          "finalChars": 19460,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 4.7375019999999495,
+          "inputMs": 0.4255880000000616,
+          "interactionMs": 4.311913999999888,
+          "maxStepMs": 0.47420400000009977,
+          "maxSettleLoops": 1,
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10,
+          "finalChars": 19460,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 6.216566999999941,
+          "inputMs": 0.4331399999999803,
+          "interactionMs": 5.783426999999961,
+          "maxStepMs": 1.8252740000000358,
+          "maxSettleLoops": 1,
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10,
+          "finalChars": 19460,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        }
+      ]
+    },
+    {
+      "scenario": "reorder",
+      "backend": "js_unicode/slot",
+      "summary": {
+        "pass": true,
+        "repetitions": 3,
+        "totalMs": {
+          "median": 3.173381999999947,
+          "p95": 4.225504999999998,
+          "min": 2.9192640000002257,
+          "max": 4.225504999999998
+        },
+        "inputMs": {
+          "median": 0.27947199999994154,
+          "p95": 0.28531100000009246
+        },
+        "interactionMs": {
+          "median": 2.8939100000000053,
+          "p95": 3.940193999999906
+        },
+        "maxStepMs": {
+          "median": 0.43775800000003073,
+          "p95": 1.5373200000000224
+        },
+        "firstFailure": null,
+        "final": {
+          "chars": 19460,
+          "messages": 14,
+          "blocks": 28,
+          "diagnostics": [],
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10
+        }
+      },
+      "samples": [
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 4.225504999999998,
+          "inputMs": 0.28531100000009246,
+          "interactionMs": 3.940193999999906,
+          "maxStepMs": 1.5373200000000224,
+          "maxSettleLoops": 1,
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10,
+          "finalChars": 19460,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 2.9192640000002257,
+          "inputMs": 0.2665319999999838,
+          "interactionMs": 2.652732000000242,
+          "maxStepMs": 0.29727700000000823,
+          "maxSettleLoops": 1,
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10,
+          "finalChars": 19460,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        },
+        {
+          "pass": true,
+          "failure": null,
+          "totalMs": 3.173381999999947,
+          "inputMs": 0.27947199999994154,
+          "interactionMs": 2.8939100000000053,
+          "maxStepMs": 0.43775800000003073,
+          "maxSettleLoops": 1,
+          "operations": 11,
+          "inputOperations": 1,
+          "interactionOperations": 10,
+          "finalChars": 19460,
+          "finalMessages": 14,
+          "finalBlocks": 28,
+          "finalDiagnostics": []
+        }
+      ]
+    }
+  ]
+}
