@@ -1,0 +1,12 @@
+move last to proj
+
+typing in any panel chatml, messages or blocks cause blink of Editable blocks. should avoid rebuild if possible
+
+
+
+read
+_doc\log\2027-01-01.md
+investigate current CUDA, torch, llamacpp and other dependencies. what should we update.
+do necessary preparations, write py scripts to easy run and download, compile. 
+
+
